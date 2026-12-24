@@ -341,6 +341,7 @@ function fane(v){for(const i of["kart","liste","om"])$(i).hidden=i!==v;for(const
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b){if(flytter)flyttSlutt();fane(b.dataset.v)}};
 
 // Lagring: endringer ligger på telefonen til databasen har tatt imot. Én skriving om gangen per stein.
+const VENTER=F?"Ikke lagret – prøver igjen":"Venter på nett";
 let server={},vent={},lastet=false;const ko={};
 try{vent=JSON.parse(localStorage.bfko||"{}")||{}}catch{}
 const huskKo=()=>{try{localStorage.bfko=JSON.stringify(vent)}catch{}};
@@ -357,7 +358,7 @@ function lagre(id,endring,ms=0){
 }
 async function send(id){
   const q=ko[id]??={};if(q.gaar||!vent[id])return;
-  if(!db||!lastet)return melding(dbFeil?"Ikke lagret":"Venter på nett");
+  if(!db||!lastet)return melding(dbFeil?"Ikke lagret":VENTER);
   q.gaar=true;let ok=true;
   while(vent[id]){
     const sendt=vent[id],d=JSON.parse(JSON.stringify({...(/^[po]/.test(id)?{}:{status:"ubesokt",notat:""}),...server[id],...sendt}));let tid;
@@ -365,9 +366,9 @@ async function send(id){
     server[id]=d;
     if(vent[id]){const rest=Object.fromEntries(Object.entries(vent[id]).filter(([k,v])=>v!==sendt[k]));if(Object.keys(rest).length)vent[id]=rest;else delete vent[id];huskKo()}
   }
-  q.gaar=false;if(id===valgt)melding(ok?"Lagret":"Venter på nett");
+  q.gaar=false;if(id===valgt)melding(ok?"Lagret":VENTER);
 }
-const sendAlt=()=>{for(const i in vent)send(i)};addEventListener("online",sendAlt);setInterval(sendAlt,30000);let dbFeil=false;
+const sendAlt=()=>{for(const i in vent)send(i);if(F)for(const i in feilet){const f=feilet[i];delete feilet[i];if(!felt[i]?.borte)lastOpp(i,f)}};addEventListener("online",sendAlt);setInterval(sendAlt,30000);let dbFeil=false;
 // Registrering på en ubesøkt stein bekrefter den.
 function registrer(id,endring,ms){if((felt[id]?.status||"ubesokt")==="ubesokt"&&Object.values(endring).some(v=>v&&v.length)){endring={...endring,status:"verifisert"};}lagre(id,endring,ms);if(valgt===id)statusKnapper();tegn()}
 // Slettede egne steiner og parkeringer blir et tomt merke, ellers ville de kommet tilbake ved neste «Hent».
@@ -403,7 +404,7 @@ function tegnLinjer(){const id=valgt,B=bilder(id);
     <div class="grp"><span>${B.length?"Trykk på et bilde for å tegne linja":"Legg til et bilde over for å tegne linja"}</span>${B.length?`<div class="bilder">${B.map((b,j)=>`<button data-a="tegn" data-b="${esc(b.id)}" aria-label="Tegn på bilde ${j+1}">${bildeSvg(id,b,{kutt:true})}</button>`).join("")}</div>`:""}</div>
     <div class="rad" style="margin:0"><button data-a="ferdig">Ferdig</button><button data-a="slettlinje">Slett linje</button></div></div>`:""}</div>`}).join("")}
 function tegnBilder(){const id=valgt,f=feilet[id]?.length;
-  $("bilder").innerHTML=(bilder(id).length?`<div class="bilder">${bilder(id).map((b,i)=>`<button data-a="stor" data-b="${esc(b.id)}" aria-label="Åpne bilde ${i+1}">${bildeSvg(id,b,{kutt:true})}</button>`).join("")}</div>`:"")+(f?`<p>${f} ${f===1?"bilde":"bilder"} ble ikke lastet opp. Hold siden åpen til du har nett. <button data-a="igjen">Prøv igjen</button></p>`:"");$("filboks").hidden=!assets;$("ingenBilder").hidden=!!assets}
+  $("bilder").innerHTML=(bilder(id).length?`<div class="bilder">${bilder(id).map((b,i)=>`<button data-a="stor" data-b="${esc(b.id)}" aria-label="Åpne bilde ${i+1}">${bildeSvg(id,b,{kutt:true})}</button>`).join("")}</div>`:"")+(f?`<p>${f} ${f===1?"bilde":"bilder"} ${F?"er ikke lagret ennå. Hold appen åpen.":"ble ikke lastet opp. Hold siden åpen til du har nett."} <button data-a="igjen">Prøv igjen</button></p>`:"");$("filboks").hidden=!assets;$("ingenBilder").hidden=!!assets}
 function tegnPlass(){const s=alle().find(x=>x.id===valgt);if(!s)return;const pos=s.lat.toFixed(6)+","+s.lng.toFixed(6);
   $("plass").innerHTML=`<div class="rad" style="margin:0"><button data-a="flytt">Flytt punkt</button>${s.fra?'<button data-a="tilbake">Tilbakestill plass</button>':""}</div>${s.fra?`<p class="lite" style="margin:8px 0 0">Flyttet ${Math.round(map.distance(s.fra,[s.lat,s.lng]))} m fra opprinnelig plass.</p>`:""}<a href="https://www.google.com/maps/search/?api=1&query=${pos}" target="_blank" rel="noopener">Åpne i Google Maps</a><p>${pos}</p>`}
 const mapsKjor=q=>`<a href="https://www.google.com/maps/dir/?api=1&destination=${q.lat.toFixed(6)},${q.lng.toFixed(6)}&travelmode=driving" target="_blank" rel="noopener">Kjør til parkeringen</a>`;
@@ -523,7 +524,7 @@ function aapne(id){
   <h3>Adkomst</h3><div id="adkomst"></div><div class="grp"><span>Beskrivelse</span><input type="text" id="adk" aria-label="Beskrivelse av adkomst" placeholder="Sti, landemerker, bekk som må krysses" value="${esc(d.adkomst)}"></div>
   <h3>Plass</h3><div id="plass"></div>${s.egen?'<button id="slett">Slett egen stein</button>':""}`;
   $("ark").hidden=false;$("ark").scrollTop=0;if(!s.egen)ark.complete?utsnitt(s):ark.addEventListener("load",()=>valgt===id&&utsnitt(s),{once:true});
-  $("x").onclick=lukk;oppdater();visGps();if(vent[id])melding("Venter på nett");tegn();
+  $("x").onclick=lukk;oppdater();visGps();if(vent[id])melding(VENTER);tegn();
   map.panTo(map.unproject(map.project([s.lat,s.lng]).add([0,map.getSize().y*.32])),{animate:false});
   $("navn").oninput=e=>{lagre(id,{navn:e.target.value},700);tegn()};$("navn").onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
   $("notat").oninput=e=>lagre(id,{notat:e.target.value},700);$("adk").oninput=e=>lagre(id,{adkomst:e.target.value},700);
@@ -567,7 +568,7 @@ async function lastOpp(id,filer){
     if(!f.blob)try{b=await forminsk(f)}catch{ulest++;continue}
     try{const a=await assets.upload(b.blob);registrer(id,{bilder:[...bilder(id),{id:a.id,w:b.w,h:b.h}]})}catch{(feilet[id]??=[]).push(b)}
     if(valgt===id){tegnBilder();if(aapenLinje&&!$("linjer").contains(document.activeElement))tegnLinjer()}}
-  if(ulest)si(ulest===1?"Ett bilde kunne ikke leses":ulest+" bilder kunne ikke leses");else if(feilet[id]?.length)si("Opplasting feilet");
+  if(ulest)si(ulest===1?"Ett bilde kunne ikke leses":ulest+" bilder kunne ikke leses");else if(feilet[id]?.length)si(F?VENTER:"Opplasting feilet");
 }
 const lukkStor=()=>{$("stor").hidden=true;$("stor").innerHTML=""};
 const skjult=new Set();

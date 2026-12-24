@@ -1,13 +1,18 @@
 // Feltappen: samme side som i Claude, men lagring, bilder og filer går til telefonen selv.
 {
-const aapne=new Promise((ok,nei)=>{const r=indexedDB.open("buldrefinner",1);r.onupgradeneeded=()=>{r.result.createObjectStore("steiner");r.result.createObjectStore("bilder")};r.onsuccess=()=>ok(r.result);r.onerror=()=>nei(r.error)});
-const gjor=async(lager,modus,f)=>{const d=await aapne;return new Promise((ok,nei)=>{const t=d.transaction(lager,modus),r=f(t.objectStore(lager));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>nei(t.error)})};
+// iPhone kan bryte forbindelsen til lageret mens appen ligger i bakgrunnen. Da åpnes lageret på nytt, og jobben prøves én gang til.
+let base=null;const glem=p=>{if(base!==p)return;base=null;p.then(d=>d.close()).catch(()=>{})};
+const aapne=()=>{if(base)return base;const p=base=new Promise((ok,nei)=>{const r=indexedDB.open("buldrefinner",1);r.onupgradeneeded=()=>{r.result.createObjectStore("steiner");r.result.createObjectStore("bilder")};r.onsuccess=()=>{r.result.onclose=r.result.onversionchange=()=>glem(p);ok(r.result)};r.onerror=()=>nei(r.error)});return p};
+const forsok=async(p,lager,modus,f)=>{const d=await p;return new Promise((ok,nei)=>{const t=d.transaction(lager,modus),r=f(t.objectStore(lager));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>nei(t.error)})};
+// Skriving som henger, regnes som brutt etter 8 sekunder. To forsøk går da innenfor de 20 sekundene siden venter.
+const frist=(l,modus)=>{if(modus!=="readwrite")return l;let t;return Promise.race([l,new Promise((_,nei)=>t=setTimeout(()=>nei(new Error("frist")),8000))]).finally(()=>clearTimeout(t))};
+const gjor=async(...a)=>{for(let n=0;;n++){const p=aapne();try{return await frist(forsok(p,...a),a[1])}catch(e){glem(p);if(n)throw e}}};
 const alt=async lager=>{const [k,v]=await Promise.all([gjor(lager,"readonly",s=>s.getAllKeys()),gjor(lager,"readonly",s=>s.getAll())]);return k.map((x,i)=>[x,v[i]])};
 const adresser=new Map(),lagt=(id,b)=>{adresser.set(id,URL.createObjectURL(b))};
 const bilderKlare=alt("bilder").then(l=>{for(const [id,b] of l)lagt(id,new Blob([b.data],{type:b.type}))}).catch(()=>{});
 // Bildene lagres som rå bytes, som er tryggest i Safari.
 const legg=async(id,b)=>{const data=await b.arrayBuffer();await gjor("bilder","readwrite",s=>s.put({data,type:b.type},id));lagt(id,b)};
-let lytter=null;const fyr=async()=>{if(!lytter)return;try{const l=await alt("steiner");lytter[0]({metadata:{fromCache:false},docs:l.map(([id,d])=>({id,data:()=>d}))})}catch(e){lytter[1]?.(e)}};
+let lytter=null,omigjen;const fyr=async()=>{if(!lytter)return;try{const l=await alt("steiner");lytter[0]({metadata:{fromCache:false},docs:l.map(([id,d])=>({id,data:()=>d}))})}catch(e){lytter[1]?.(e);clearTimeout(omigjen);omigjen=setTimeout(fyr,10000)}};
 const db={doc:p=>({set:async d=>{await gjor("steiner","readwrite",s=>s.put(d,p.split("/")[1]));fyr()}}),collection:()=>({onSnapshot:(f,g)=>{lytter=[f,g];bilderKlare.then(fyr)}})};
 const assets={upload:async b=>{const id="f"+(crypto.randomUUID?.()||Date.now()+"-"+Math.random()).replace(/\W/g,"");await legg(id,b);return{id}},delete:async id=>{await gjor("bilder","readwrite",s=>s.delete(id));URL.revokeObjectURL(adresser.get(id));adresser.delete(id)}};
 const downloads={save:async({filename,data})=>{const type=filename.endsWith(".json")?"application/json":"application/gpx+xml",fil=new File([data],filename,{type});
