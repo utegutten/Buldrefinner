@@ -1,0 +1,32 @@
+// Feltappen: samme side som i Claude, men lagring, bilder og filer går til telefonen selv.
+{
+const aapne=new Promise((ok,nei)=>{const r=indexedDB.open("buldrefinner",1);r.onupgradeneeded=()=>{r.result.createObjectStore("steiner");r.result.createObjectStore("bilder")};r.onsuccess=()=>ok(r.result);r.onerror=()=>nei(r.error)});
+const gjor=async(lager,modus,f)=>{const d=await aapne;return new Promise((ok,nei)=>{const t=d.transaction(lager,modus),r=f(t.objectStore(lager));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>nei(t.error)})};
+const alt=async lager=>{const [k,v]=await Promise.all([gjor(lager,"readonly",s=>s.getAllKeys()),gjor(lager,"readonly",s=>s.getAll())]);return k.map((x,i)=>[x,v[i]])};
+const adresser=new Map(),lagt=(id,b)=>{adresser.set(id,URL.createObjectURL(b))};
+const bilderKlare=alt("bilder").then(l=>{for(const [id,b] of l)lagt(id,new Blob([b.data],{type:b.type}))}).catch(()=>{});
+// Bildene lagres som rå bytes, som er tryggest i Safari.
+const legg=async(id,b)=>{const data=await b.arrayBuffer();await gjor("bilder","readwrite",s=>s.put({data,type:b.type},id));lagt(id,b)};
+let lytter=null;const fyr=async()=>{if(!lytter)return;try{const l=await alt("steiner");lytter[0]({metadata:{fromCache:false},docs:l.map(([id,d])=>({id,data:()=>d}))})}catch(e){lytter[1]?.(e)}};
+const db={doc:p=>({set:async d=>{await gjor("steiner","readwrite",s=>s.put(d,p.split("/")[1]));fyr()}}),collection:()=>({onSnapshot:(f,g)=>{lytter=[f,g];bilderKlare.then(fyr)}})};
+const assets={upload:async b=>{const id="f"+(crypto.randomUUID?.()||Date.now()+"-"+Math.random()).replace(/\W/g,"");await legg(id,b);return{id}},delete:async id=>{await gjor("bilder","readwrite",s=>s.delete(id));URL.revokeObjectURL(adresser.get(id));adresser.delete(id)}};
+const downloads={save:async({filename,data})=>{const type=filename.endsWith(".json")?"application/json":"application/gpx+xml",fil=new File([data],filename,{type});
+  if(navigator.canShare?.({files:[fil]}))try{return await navigator.share({files:[fil]}),{status:"saved"}}catch(e){if(e.name==="AbortError")throw{code:"declined"};if(e.name==="NotAllowedError")throw{code:"trykk"}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(fil);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return{status:"saved"}}};
+window.claude={use:async n=>({db,assets,downloads})[n]||null};
+
+const KART=["topo","bakke"].flatMap(l=>["o","v",...[0,1,2,3].flatMap(i=>[0,1,2,3,4,5,6].map(j=>i+"_"+j))].map(s=>new URL(`kart/${l}_${s}.jpg`,location.href).href));
+const kart=()=>window.caches?caches.open("kart-1"):Promise.reject();
+window.FELTAPP={url:id=>adresser.get(id)||"",har:id=>adresser.has(id),legg,
+  hent:async id=>{const b=await gjor("bilder","readonly",s=>s.get(id));if(!b)throw 0;return new Blob([b.data],{type:b.type})},
+  kartAntall:async()=>{try{const har=new Set((await (await kart()).keys()).map(r=>r.url));return KART.filter(u=>har.has(u)).length}catch{return null}},
+  lastKart:async si=>{const c=await kart(),har=new Set((await c.keys()).map(r=>r.url));let n=KART.filter(u=>har.has(u)).length,feil=0;const ko=KART.filter(u=>!har.has(u));si(n);
+    await Promise.all([0,1,2].map(async()=>{for(let u;u=ko.shift();)try{const s=await fetch(u);if(!s.ok)throw 0;await c.put(u,s);si(++n)}catch{feil++}}));return feil},
+  start:$=>{navigator.storage?.persist?.().catch(()=>{});
+    // På iPhone har appen på Hjem-skjermen eget lager, så den må legges dit før noe hentes.
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),app=navigator.standalone||matchMedia("(display-mode: standalone)").matches;if(!ios||app)return;
+    const d=document.createElement("div");d.id="start";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Legg appen på Hjem-skjermen");
+    d.innerHTML='<h1>Legg appen på Hjem-skjermen</h1><p>Da virker den uten nett, og det du registrerer, blir tatt vare på.</p><ol><li>Trykk på Del-knappen i Safari. Ser du den ikke, ligger den bak de tre prikkene.</li><li>Velg «Legg til på Hjem-skjerm».</li><li>Åpne Buldrefinner fra Hjem-skjermen, og last ned kartet under «Mer».</li></ol><p>Appen på Hjem-skjermen har sitt eget lager. Det du registrerer her i Safari, blir ikke med dit.</p><button>Bare se på kartet</button>';
+    document.body.append(d);d.querySelector("button").onclick=()=>d.remove()}};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}

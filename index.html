@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="no"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Buldrefinner</title><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="ikon-180.png"><link rel="icon" href="ikon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Buldrefinner"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#17191c" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17191c);--ink:light-dark(#17191c,#f3f1ec);--dim:light-dark(#5b6067,#a9adb3);--line:light-dark(#dcdad5,#383c42);--fill:light-dark(#f1efea,#24272c);--red:light-dark(#c9340e,#ff7a55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif;overflow:hidden}
+main{flex:1;position:relative;min-height:0}section{position:absolute;inset:0}
+#liste,#om{overflow-y:auto;padding:16px}#liste>*,#om>*{max-width:680px;margin-inline:auto}
+h1{font-size:32px;line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}h2{font-size:18px;margin:22px 0 4px}p{margin:0 0 10px}
+button,select,textarea{font:inherit;color:inherit}
+button,select{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 14px;font-weight:600}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rad{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.linje{display:flex;align-items:center;gap:10px;margin:0 0 12px;min-height:44px}.linje select{flex:1}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);flex:none}
+nav{display:flex;border-top:1px solid var(--line)}nav button{flex:1;border:0;border-radius:0;min-height:52px;color:var(--dim)}nav button[aria-current]{color:var(--red);box-shadow:inset 0 3px var(--red)}
+#map{position:absolute;inset:0;z-index:0;background:var(--fill)}
+.lag{position:absolute;left:12px;right:12px;top:12px;z-index:2;display:flex;gap:8px;flex-wrap:wrap}.lag button{box-shadow:0 1px 4px #0004}
+.lag p{background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;margin:0;width:100%}
+.leaflet-container{font:inherit}
+.treff{width:34px;height:34px;display:grid;place-items:center;justify-content:center;white-space:nowrap}
+.pin{display:grid;place-items:center;min-width:14px;height:14px;border-radius:7px;border:1.5px solid #fff;color:#fff;font-weight:700;font-size:11px;line-height:1;box-shadow:0 1px 3px #0008;background:#1457c2}
+.pin.navn{height:20px;padding:0 5px;border-radius:10px}.pin.ngu,.st.ngu{background:#7b3fa3}.pin.ngu{border-radius:4px;min-width:10px;height:10px}.pin.ngu.stor{min-width:14px;height:14px}.pin.ngu.navn{height:20px;border-radius:5px}
+.pin.tre{border-style:dashed}.verifisert{background:#14713a!important}.avvist{background:#62676e!important}.pin.valgt{outline:3px solid #d63a12}
+.rader{list-style:none;margin:0 auto;padding:0}
+.rader button{width:100%;display:grid;grid-template-columns:60px 1fr;gap:12px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0;font-weight:400}
+.st{border-radius:8px;color:#fff;font-weight:700;text-align:center;padding:9px 0;background:#1457c2}
+.rader b{display:block}.rader small{color:var(--dim);font-size:14px}.rader .sc{font-size:22px;font-weight:700}
+#ark{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:auto;max-height:70%;overflow-y:auto;background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -4px 24px #0006;padding:0 16px 24px;z-index:10}
+#ark header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg);padding:12px 0 8px}#ark h2{font-size:22px;margin:0}#ark h3{font-size:16px;margin:14px 0 6px}
+.tall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px;font-size:13px;color:var(--dim)}.tall b{display:block;font-size:22px;line-height:1.2;color:var(--ink)}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.par figure{margin:0}.par canvas{width:100%;aspect-ratio:1;border-radius:8px;display:block}.par figcaption{font-size:14px;color:var(--dim)}
+textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+#om a,#ark a{color:var(--red);font-weight:600;display:inline-block;padding:10px 0}#lagret{font-size:14px;color:var(--dim)}
+#ark .grp{margin:0 0 12px}#ark .grp>span{display:block;font-size:14px;color:var(--dim);margin-bottom:4px}.valg{display:flex;flex-wrap:wrap;gap:6px}.valg button{padding:0 12px;font-size:15px}
+#ark #navn{flex:1;font-size:20px;font-weight:700}#ark #navn::placeholder{color:var(--dim);font-weight:400;font-size:17px;opacity:1}#ark header{gap:10px}#ark #lagret{text-align:right;max-width:84px;line-height:1.25}
+input[type=text],input[type=date],#ark select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:inherit;font:inherit}
+.lin{border:1px solid var(--line);border-radius:10px;margin-bottom:8px}.lin>button{width:100%;border:0;display:flex;gap:10px;align-items:center;text-align:left;background:none;color:inherit}.lin>button b{flex:1;overflow-wrap:anywhere}.lin>button span{font-weight:400;font-size:14px;color:var(--dim)}
+.gatt{display:grid;grid-template-columns:minmax(0,1fr) 146px 44px;gap:6px;margin-bottom:6px}.gatt button{padding:0}input[type=date]{-webkit-appearance:none;appearance:none;padding:0 8px;font-size:16px}.lin>p{margin:-4px 14px 10px 48px;font-size:14px;color:var(--dim)}
+.lin i{font-style:normal;flex:none;width:24px;height:24px;border-radius:12px;background:#c9340e;color:#fff;font-size:13px;display:grid;place-items:center}.lin>div{padding:4px 12px 12px}
+.bilder{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.bilder button{padding:0;aspect-ratio:1;overflow:hidden;min-height:0;background:var(--fill)}.bilder svg{width:100%;height:100%;display:block}
+.fil{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font-weight:600;position:relative}.fil input{position:absolute;inset:0;opacity:0;width:100%;font-size:16px}.fil:focus-within{outline:3px solid var(--red);outline-offset:2px}.lite{font-size:14px;color:var(--dim)}
+#stor{position:fixed;inset:0;z-index:20;background:#111;color:#fff;display:flex;flex-direction:column}#stor svg{flex:1;min-height:0;width:100%}#stor svg.tegn{touch-action:none;cursor:crosshair}#stor div{display:flex;gap:8px;padding:12px;justify-content:space-between}#stor p{margin:0;padding:12px 16px 0;min-height:36px}#stor button{background:#26292e;color:#fff;border-color:#4a4f57}#stor g[data-l]{opacity:var(--op,1)}#stor g.svak{opacity:.5}#stor #ny-strek g{opacity:1}#stor .sl{overflow-x:auto;justify-content:flex-start;padding-bottom:0}.sl button{flex:none}.sl i{display:inline-block;width:14px;height:14px;border-radius:7px;margin-right:8px;vertical-align:-1px}#stor .sl [data-l][aria-pressed=false]{opacity:.45;text-decoration:line-through}#stor .sl [data-l][aria-pressed=true]{border-color:#fff}#opL{display:flex;align-items:center;gap:10px;padding:8px 16px 0;font-size:14px;min-height:44px}#op{flex:1;height:32px;accent-color:#fff}
+.farger button{width:44px;padding:0;display:grid;place-items:center}#ark .farger span{width:24px;height:24px;border-radius:12px;display:block}.farger button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-1px;background:var(--bg)}
+#stor button.hoved{background:#c9340e;border-color:#c9340e}#stor button:disabled{opacity:.45}
+#sikte{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;z-index:3;pointer-events:none}#flyttbar{position:absolute;left:12px;right:12px;bottom:28px;z-index:4;display:flex;gap:8px}#flyttbar button{flex:1;box-shadow:0 1px 4px #0006}#flyttbar button:last-child{background:#c9340e;border-color:#c9340e;color:#fff}
+.flytter .lag button,.flytter .leaflet-control-zoom{display:none}
+input[type=search]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:inherit;font:inherit;margin-bottom:12px;-webkit-appearance:none;appearance:none}
+details.flere{margin-bottom:12px}details.flere summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}details.flere .linje span{width:96px;flex:none}
+.varsel{border:1px solid light-dark(#a3006f,#ff7ad1);border-radius:10px;padding:10px 12px;margin:0 0 12px}.varsel b{color:light-dark(#a3006f,#ff8fd8)}#ark .varsel a{padding:4px 0;margin-right:14px}
+.pin.vil{box-shadow:0 0 0 2.5px #ffd21f,0 1px 4px 2px #0008}.pin.park{background:#0b57d0;border-radius:4px;min-width:20px;height:20px;padding:0 4px;font-size:13px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#ark.lav{max-height:46%}
+body{padding-top:env(safe-area-inset-top)}nav{padding-bottom:env(safe-area-inset-bottom)}#ark{padding-bottom:calc(24px + env(safe-area-inset-bottom))}#stor{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#gps{font-weight:700}#gps:empty{display:none}#start{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding:calc(32px + env(safe-area-inset-top)) 20px 32px}#start>*{max-width:560px;margin-inline:auto}#start li{margin-bottom:10px}#start ol{padding-left:22px}
+progress{width:100%;height:12px;accent-color:var(--red)}
+</style></head>
+<body>
+<main>
+<section id="kart" aria-label="Kart"><div id="map"></div>
+<div class="lag"><button data-k="topo">Kart</button><button data-k="bakke">Terreng</button><button id="meg" aria-pressed="false">Min posisjon</button><button id="ny">Legg til stein</button><button id="her" hidden>Der jeg står</button><button id="tur">Turliste</button><button id="sky">Skytefelt</button><button id="null" hidden>Nullstill filter</button><p id="hint" hidden></p></div>
+<svg id="sikte" viewBox="0 0 56 56" aria-hidden="true" hidden><g fill="none" stroke="#fff" stroke-width="5"><circle cx="28" cy="28" r="15"/><path d="M28 2v18M28 36v18M2 28h18M36 28h18"/></g><g fill="none" stroke="#c9340e" stroke-width="2.5"><circle cx="28" cy="28" r="15"/><path d="M28 3v17M28 36v17M3 28h17M36 28h17"/></g><circle cx="28" cy="28" r="2" fill="#c9340e"/></svg>
+<div id="flyttbar" hidden><button id="flyttNei">Avbryt</button><button id="flyttJa">Lagre plass</button></div></section>
+<section id="liste" hidden><h1>Mulige steiner</h1>
+<div class="rad" id="visning"><button data-w="steiner">Steiner</button><button data-w="omr">Områder</button></div>
+<div id="omrvis"><p class="lite" id="omrT"></p><ul id="omrader" class="rader"></ul></div>
+<div id="steinvis">
+<input type="search" id="sok" placeholder="Søk i navn, linjer og notater" aria-label="Søk" autocomplete="off" enterkeyhint="search">
+<div class="rad" id="kilde"></div>
+<div class="rad" id="filter"></div>
+<details class="flere" id="flere"><summary id="flereT">Flere filtre</summary>
+<label class="linje"><span>Kvalitet</span><select id="fKval"><option value="">Alle</option><option value="1">Grei eller bedre</option><option value="2">Bra eller bedre</option><option value="3">Topp</option></select></label>
+<label class="linje"><span>Grad fra</span><select id="fFra"></select></label>
+<label class="linje"><span>Grad til</span><select id="fTil"></select></label>
+<label class="linje"><span>Gått</span><select id="fGatt"><option value="">Alle</option><option value="ja">Har linje som er gått</option><option value="nei">Har linje som ikke er gått</option></select></label>
+<label class="linje"><span>Skytefelt</span><select id="fSky"><option value="">Alle</option><option value="ute">Utenfor skytefeltet</option><option value="inne">I skytefeltet</option></select></label>
+<label class="linje"><input type="checkbox" id="fTur"> Bare turlista</label></details>
+<label class="linje"><input type="checkbox" id="trær"> <span id="treTekst"></span></label>
+<label class="linje">Sorter etter <select id="sorter"><option value="g">tydeligst først</option><option value="h">høyde</option><option value="l">flatest landing</option><option value="q">kvalitet</option><option value="n">nærmest meg</option></select></label>
+<div class="rad" style="margin-bottom:6px"><button id="gpxT">GPX av turlista</button><button id="gpxL">GPX av denne lista</button></div><p class="lite" id="gpxM" role="status"></p>
+<ul id="rader" class="rader"></ul></div></section>
+<section id="om" hidden><h1>Mer</h1>
+<h2>Kart uten nett</h2><p id="kartM" role="status"></p><progress id="kartP" max="60" value="0" hidden></progress><div class="rad"><button id="kartB">Last ned kartet (37 MB)</button></div>
+<h2>Hent og send</h2><p>Før tur: trykk «Send til feltappen» under Om i Buldrefinner i Claude, arkiver filen i Filer, og hent den her. Etter tur: send herfra, og hent filen i Claude. Det du registrerer, ligger bare på denne telefonen til du sender det, så send etter hver tur.</p>
+<div class="rad"><button id="sendB">Send til Claude</button><label class="fil">Hent fra Claude<input type="file" id="hentB" accept=".json,application/json"></label></div><p class="lite" id="flyttM" role="status"></p>
+<h2>Om treffene</h2>
+<p>Søket i høydedata dekker 6 × 10 km rundt og nord for Skoganvarre. NGU-blokkene går videre nordover til Brennelv. Vil du ha et annet område, be Claude om det, så blir siden oppdatert.</p>
+<h2>Blokker fra NGU (lilla)</h2><p>87 enkeltblokker fra NGUs kvartærgeologiske kart Øvre Brennelv (Eilertsen 2017, 1:15 000). «Stor» er over ca. 10 m³, «Liten» er under. Zoom inn for å se teksten på merkene. Oppgitt nøyaktighet er ca. 4 m. Nesten ingen av dem synes i høydedataene, så høyden er ukjent.</p>
+<h2>Slik er de blå funnet</h2><p>En modell er lært opp på navngitte steiner fra Kartverkets stedsnavnregister og blokker fra NGUs kart, ellers i Finnmark, Troms og Innlandet. Claude har så sett gjennom terrengbildet av de beste treffene.</p>
+<h2>Hvor god er den?</h2><p>I en test på 77 kjente steiner fant modellen 33 med streng grense og 59 når den fikk ta med svært mange feiltreff. Mange steiner mangler altså fortsatt, særlig små steiner og steiner i tett skog.</p>
+<h2>Tydelige og mulige</h2><p>Tydelige treff har avgrenset blokkform i bakken. Mulige treff kan like gjerne være knauser, og vises når du slår dem på i lista. Høyden er målt i bakkemodellen, som ofte glatter ut stein, så den virkelige høyden kan være en annen.</p>
+<h2>Skytefeltet (rosa grense)</h2><p>Mange av steinene ligger i Porsangmoen og Halkavarre skyte- og øvingsfelt. Forsvarsbygg skriver at ferdsel kan være livsfarlig under militær aktivitet, og fraråder å gå i nedslagsfeltet, som er merket med røde trekantskilt. Nedslagsfeltet er ikke tegnet på dette kartet. Sjekk skytevarselet hver gang, og følg skiltene.</p><p><a href="https://www.forsvarsbygg.no/eiendomsforvaltning/skyte-og-ovningsfelt/porsangmoen-halkavarre" target="_blank" rel="noopener">Åpne skytevarselet</a><br>Skytefeltet: <a href="tel:+4747465792">474 65 792</a>. Daghavende offiser: <a href="tel:+4745403335">454 03 335</a>.</p>
+<h2>Planlegge tur</h2><p>Trykk «Vil besøke» på steinene du er interessert i, og «Turliste» på kartet for å se bare dem. «Nærmeste ubesøkte» tar deg videre fra steinen du står ved. Avstander er i luftlinje.</p>
+<h2>Områder</h2><p>Steiner med høyst 300 m til nærmeste nabo samles i et område. «Ikke stein» regnes ikke med, og mulige treff bare når de er slått på i lista. En stein som ligger alene, vises først når den er bekreftet. Gi området et navn ved å trykke på det.</p>
+<h2>Sol og vær</h2><p>Velg hvilken vei veggen vender, og dato. Soltidene er regnet ut for en loddrett vegg med flat horisont. Åser, skog og skyer er ikke med, så veggen kan få mindre sol enn det står. Tidene følger klokka på telefonen.</p>
+<h2>Ta med steinene i en kartapp</h2><p>Del GPX-filen rett til kartappen, eller arkiver den i Filer og åpne den derfra. Last ned kartet i appen før du mister dekningen. Filen oppdateres ikke av seg selv, så lag en ny når du har endret noe.</p>
+<h2>Registrere i felt</h2><p>Trykk på en stein, gi den et navn om du vil, og velg det som passer. Trykk en gang til for å fjerne et valg. Alt, også bilder, lagres på telefonen og virker uten dekning.</p>
+<h2>Før du går</h2><p>Trykk «Min posisjon» på kartet for å se hvor du er. Nøyaktigheten varierer, og kartet er bare et hjelpemiddel. Google Maps, Yr og skytevarselet trenger dekning. Posisjonen bruker strøm, så slå den av når du ikke trenger den.</p>
+<p>Høydedata og kart: © Kartverket. Skytefeltgrense: © Forsvarsbygg, hentet desember 2026. Blokker: © Norges geologiske undersøkelse.</p></section>
+</main>
+<nav><button data-v="kart" aria-current="page">Kart</button><button data-v="liste">Steiner <span id="antall"></span></button><button data-v="om">Mer</button></nav>
+<aside id="ark" aria-label="Valgt stein" hidden></aside>
+<div id="stor" role="dialog" aria-modal="true" aria-label="Bilde" hidden></div>
+<script src="leaflet.js"></script>
+<script src="felt.js"></script>
+<script>
+{
+const RUTE=[[69.81203327285799, 24.996808412055127], [69.90626585693191, 25.153191587944868]],VID=[[69.81203327285799, 24.85345716748953], [70.0045333774325, 25.166223519269014]],
+BITER=[[0, 0, [[69.81203327285799, 24.996808412055127], [69.82552095438095, 25.035904206027563]]], [0, 1, [[69.82552095438095, 24.996808412055127], [69.839, 25.035904206027563]]], [0, 2, [[69.839, 24.996808412055127], [69.85247041449897, 25.035904206027563]]], [0, 3, [[69.85247041449897, 24.996808412055127], [69.86593220266067, 25.035904206027563]]], [0, 4, [[69.86593220266067, 24.996808412055127], [69.87938536926664, 25.035904206027563]]], [0, 5, [[69.87938536926664, 24.996808412055127], [69.8928299190973, 25.035904206027563]]], [0, 6, [[69.8928299190973, 24.996808412055127], [69.90626585693191, 25.035904206027563]]], [1, 0, [[69.81203327285799, 25.035904206027563], [69.82552095438095, 25.075]]], [1, 1, [[69.82552095438095, 25.035904206027563], [69.839, 25.075]]], [1, 2, [[69.839, 25.035904206027563], [69.85247041449897, 25.075]]], [1, 3, [[69.85247041449897, 25.035904206027563], [69.86593220266067, 25.075]]], [1, 4, [[69.86593220266067, 25.035904206027563], [69.87938536926664, 25.075]]], [1, 5, [[69.87938536926664, 25.035904206027563], [69.8928299190973, 25.075]]], [1, 6, [[69.8928299190973, 25.035904206027563], [69.90626585693191, 25.075]]], [2, 0, [[69.81203327285799, 25.075], [69.82552095438095, 25.114095793972435]]], [2, 1, [[69.82552095438095, 25.075], [69.839, 25.114095793972435]]], [2, 2, [[69.839, 25.075], [69.85247041449897, 25.114095793972435]]], [2, 3, [[69.85247041449897, 25.075], [69.86593220266067, 25.114095793972435]]], [2, 4, [[69.86593220266067, 25.075], [69.87938536926664, 25.114095793972435]]], [2, 5, [[69.87938536926664, 25.075], [69.8928299190973, 25.114095793972435]]], [2, 6, [[69.8928299190973, 25.075], [69.90626585693191, 25.114095793972435]]], [3, 0, [[69.81203327285799, 25.114095793972435], [69.82552095438095, 25.153191587944868]]], [3, 1, [[69.82552095438095, 25.114095793972435], [69.839, 25.153191587944868]]], [3, 2, [[69.839, 25.114095793972435], [69.85247041449897, 25.153191587944868]]], [3, 3, [[69.85247041449897, 25.114095793972435], [69.86593220266067, 25.153191587944868]]], [3, 4, [[69.86593220266067, 25.114095793972435], [69.87938536926664, 25.153191587944868]]], [3, 5, [[69.87938536926664, 25.114095793972435], [69.8928299190973, 25.153191587944868]]], [3, 6, [[69.8928299190973, 25.114095793972435], [69.90626585693191, 25.153191587944868]]]],
+FUNN=[
+{"id": "s6984089_2511401", "sikker": true, "lat": 69.840893, "lng": 25.114011, "h": 4.0, "a": 36, "l": 24, "o": [[69.840929, 25.114011], [69.840898, 25.11392], [69.840871, 25.113933], [69.840862, 25.113972], [69.840866, 25.114024], [69.84088, 25.114063], [69.84092, 25.114063]], "n": 1},
+{"id": "s6983889_2512183", "sikker": true, "lat": 69.838894, "lng": 25.12183, "h": 3.4, "a": 59, "l": 7, "o": [[69.838935, 25.121882], [69.83893, 25.121804], [69.838908, 25.121739], [69.838876, 25.121752], [69.838854, 25.12183], [69.838859, 25.121882], [69.838881, 25.121948], [69.838908, 25.121948], [69.838926, 25.121921]], "n": 2},
+{"id": "s6985930_2514024", "sikker": true, "lat": 69.859303, "lng": 25.140244, "h": 3.4, "a": 140, "l": 3, "o": [[69.859362, 25.140153], [69.859339, 25.140075], [69.859303, 25.140049], [69.859254, 25.140114], [69.859245, 25.140179], [69.859218, 25.140244], [69.859223, 25.140296], [69.859263, 25.14031], [69.859303, 25.140375], [69.85933, 25.14031], [69.859357, 25.140323], [69.859348, 25.140231]], "n": 3},
+{"id": "s6983265_2513871", "sikker": true, "lat": 69.832646, "lng": 25.138707, "h": 3.3, "a": 72, "l": 18, "o": [[69.832673, 25.138654], [69.832646, 25.138589], [69.832619, 25.138602], [69.832587, 25.138733], [69.832587, 25.138837], [69.832619, 25.13885], [69.832637, 25.138798], [69.832659, 25.138785], [69.832673, 25.13872]], "n": 4},
+{"id": "s6981847_2511392", "sikker": true, "lat": 69.818466, "lng": 25.11392, "h": 3.2, "a": 44, "l": 6, "o": [[69.818524, 25.113881], [69.818488, 25.113881], [69.818466, 25.113855], [69.818443, 25.113894], [69.81843, 25.114011], [69.818466, 25.114011], [69.818488, 25.113946], [69.818506, 25.113946], [69.81852, 25.11392]], "n": 5},
+{"id": "s6984915_2513544", "sikker": true, "lat": 69.849151, "lng": 25.135436, "h": 3.2, "a": 40, "l": 6, "o": [[69.849196, 25.135396], [69.849187, 25.13537], [69.849151, 25.135357], [69.849137, 25.135383], [69.849128, 25.135475], [69.849142, 25.135514], [69.849173, 25.135514], [69.849191, 25.135462]], "n": 6},
+{"id": "s6986279_2512644", "sikker": true, "lat": 69.862794, "lng": 25.126444, "h": 3.1, "a": 154, "l": 12, "o": [[69.862884, 25.126235], [69.862879, 25.126222], [69.862857, 25.126248], [69.862812, 25.126209], [69.862785, 25.126235], [69.862745, 25.126339], [69.862736, 25.126391], [69.86274, 25.126483], [69.862763, 25.126483], [69.862794, 25.126535], [69.862821, 25.126535], [69.862866, 25.126391], [69.862884, 25.126365]], "n": 7},
+{"id": "s6983930_2511886", "sikker": true, "lat": 69.839299, "lng": 25.118859, "h": 2.7, "a": 71, "l": 4, "o": [[69.839357, 25.118833], [69.83933, 25.118768], [69.839303, 25.118768], [69.839263, 25.118872], [69.83924, 25.118807], [69.839227, 25.118833], [69.839231, 25.118872], [69.839218, 25.118885], [69.839222, 25.118963], [69.83929, 25.118937], [69.839335, 25.118885]], "n": 8},
+{"id": "s6983097_2513430", "sikker": true, "lat": 69.830965, "lng": 25.134302, "h": 2.5, "a": 136, "l": 10, "o": [[69.830983, 25.134562], [69.830997, 25.134549], [69.831006, 25.13451], [69.83101, 25.134406], [69.831024, 25.134354], [69.831019, 25.134328], [69.830997, 25.134341], [69.830983, 25.134302], [69.830979, 25.134198], [69.830997, 25.134158], [69.831015, 25.134158], [69.831015, 25.134093], [69.830983, 25.134054], [69.830956, 25.134054], [69.830956, 25.134119], [69.830947, 25.134145], [69.830952, 25.134198], [69.830938, 25.134263], [69.830938, 25.134549]], "n": 9},
+{"id": "s6985984_2500917", "sikker": true, "lat": 69.859842, "lng": 25.009169, "h": 2.5, "a": 28, "l": 9, "o": [[69.859887, 25.009221], [69.859855, 25.00913], [69.859833, 25.009117], [69.859819, 25.009143], [69.859819, 25.009208], [69.859828, 25.009234]], "n": 10},
+{"id": "s6983228_2514746", "sikker": true, "lat": 69.832277, "lng": 25.147464, "h": 2.3, "a": 32, "l": 11, "o": [[69.832291, 25.147542], [69.8323, 25.147516], [69.832295, 25.147425], [69.832286, 25.147399], [69.832255, 25.147412], [69.832255, 25.147542]], "n": 11},
+{"id": "s6983236_2514948", "sikker": true, "lat": 69.832358, "lng": 25.149484, "h": 2.3, "a": 70, "l": 7, "o": [[69.832403, 25.149432], [69.832385, 25.149393], [69.832318, 25.149445], [69.8323, 25.149484], [69.8323, 25.149536], [69.832309, 25.149575], [69.832358, 25.149627], [69.832363, 25.149614], [69.832354, 25.149614], [69.832349, 25.149575], [69.832363, 25.149575], [69.832399, 25.149497]], "n": 12},
+{"id": "s6982655_2507785", "sikker": true, "lat": 69.826552, "lng": 25.077847, "h": 2.3, "a": 177, "l": 1, "o": [[69.826642, 25.077808], [69.826633, 25.07773], [69.826615, 25.077665], [69.826588, 25.077717], [69.826534, 25.07773], [69.826516, 25.077756], [69.826467, 25.0779], [69.826485, 25.078017], [69.826534, 25.078017], [69.826566, 25.077965], [69.826606, 25.077952], [69.826642, 25.0779]], "n": 13},
+{"id": "s6983101_2514750", "sikker": true, "lat": 69.831006, "lng": 25.147503, "h": 2.2, "a": 84, "l": 6, "o": [[69.831087, 25.147451], [69.831078, 25.147412], [69.831064, 25.147399], [69.830979, 25.147399], [69.830965, 25.147425], [69.830974, 25.147451], [69.830974, 25.147529], [69.830956, 25.147542], [69.830943, 25.147503], [69.830943, 25.147529], [69.830956, 25.147568], [69.830952, 25.14762], [69.830974, 25.147607], [69.830983, 25.147568], [69.831082, 25.147503]], "n": 14},
+{"id": "s6983242_2514715", "sikker": true, "lat": 69.832417, "lng": 25.147151, "h": 2.1, "a": 33, "l": 6, "o": [[69.832466, 25.147229], [69.832453, 25.14719], [69.832448, 25.147138], [69.83243, 25.147099], [69.832399, 25.147086], [69.83239, 25.147112], [69.832399, 25.14719], [69.832444, 25.147216], [69.832457, 25.147243]], "n": 15},
+{"id": "s6985044_2513033", "sikker": true, "lat": 69.850444, "lng": 25.130327, "h": 2.1, "a": 74, "l": 5, "o": [[69.850471, 25.130353], [69.850444, 25.130275], [69.85039, 25.130314], [69.850372, 25.130444], [69.850372, 25.130496], [69.850399, 25.130562], [69.850403, 25.130523], [69.850421, 25.13047], [69.850439, 25.130457]], "n": 16},
+{"id": "s6982418_2513004", "sikker": false, "lat": 69.824184, "lng": 25.13004, "h": 4.8, "a": 108, "l": 25, "o": [[69.824269, 25.129988], [69.824179, 25.129962], [69.824157, 25.130014], [69.824139, 25.130119], [69.824121, 25.130119], [69.824098, 25.130053], [69.824098, 25.130132], [69.824107, 25.130171], [69.824121, 25.130145], [69.824166, 25.130158], [69.824184, 25.130132], [69.824256, 25.130145], [69.824269, 25.130132]], "n": 17},
+{"id": "s6983839_2512163", "sikker": false, "lat": 69.838391, "lng": 25.121635, "h": 4.2, "a": 118, "l": 14, "o": [[69.838445, 25.121583], [69.838414, 25.121583], [69.838391, 25.121517], [69.838333, 25.121583], [69.838311, 25.121635], [69.838311, 25.121687], [69.838333, 25.121778], [69.838373, 25.121804], [69.838432, 25.121713], [69.838445, 25.121635]], "n": 18},
+{"id": "s6985766_2505659", "sikker": false, "lat": 69.857661, "lng": 25.056592, "h": 3.7, "a": 78, "l": 13, "o": [[69.857701, 25.056475], [69.857688, 25.056436], [69.857639, 25.056462], [69.857603, 25.056566], [69.857598, 25.056605], [69.857616, 25.056658], [69.857665, 25.056671], [69.857697, 25.056566]], "n": 19},
+{"id": "s6984045_2511283", "sikker": false, "lat": 69.840453, "lng": 25.112825, "h": 3.6, "a": 43, "l": 21, "o": [[69.840498, 25.112799], [69.840493, 25.112747], [69.840475, 25.112708], [69.84044, 25.112708], [69.840426, 25.112773], [69.840426, 25.112825], [69.84044, 25.112864], [69.840457, 25.112864]], "n": 20},
+{"id": "s6986484_2511228", "sikker": false, "lat": 69.86484, "lng": 25.112278, "h": 3.4, "a": 109, "l": 16, "o": [[69.864907, 25.112134], [69.864889, 25.112095], [69.864858, 25.112108], [69.864808, 25.112239], [69.8648, 25.112304], [69.864804, 25.11233], [69.864795, 25.112356], [69.864782, 25.112356], [69.864782, 25.112395], [69.864813, 25.112382], [69.864831, 25.112408], [69.864862, 25.112408], [69.864903, 25.112226]], "n": 21},
+{"id": "s6986424_2503552", "sikker": false, "lat": 69.864239, "lng": 25.03552, "h": 3.4, "a": 101, "l": 11, "o": [[69.864324, 25.03535], [69.864315, 25.035337], [69.864248, 25.035376], [69.864234, 25.035429], [69.864212, 25.035468], [69.864203, 25.035546], [69.864225, 25.035611], [69.864288, 25.035598], [69.864311, 25.035494], [69.864311, 25.035429], [69.864324, 25.035389]], "n": 22},
+{"id": "s6986237_2512776", "sikker": false, "lat": 69.862368, "lng": 25.12776, "h": 3.4, "a": 124, "l": 20, "o": [[69.862426, 25.127786], [69.862426, 25.127682], [69.862417, 25.127656], [69.862359, 25.127656], [69.862345, 25.127616], [69.86231, 25.127642], [69.862292, 25.127695], [69.862305, 25.127734], [69.862305, 25.127786], [69.862319, 25.127799], [69.862341, 25.127877], [69.862363, 25.127916], [69.862399, 25.127877]], "n": 23},
+{"id": "s6981800_2502890", "sikker": false, "lat": 69.817998, "lng": 25.0289, "h": 3.3, "a": 60, "l": 22, "o": [[69.81803, 25.028991], [69.81803, 25.028873], [69.817994, 25.028795], [69.817958, 25.028782], [69.81794, 25.028821], [69.817949, 25.028873], [69.817985, 25.028965], [69.818012, 25.029004]], "n": 24},
+{"id": "s6986073_2505139", "sikker": false, "lat": 69.860726, "lng": 25.051393, "h": 3.3, "a": 98, "l": 13, "o": [[69.860744, 25.051614], [69.86078, 25.05151], [69.86078, 25.051458], [69.860757, 25.051288], [69.860744, 25.051262], [69.860744, 25.051236], [69.86073, 25.05121], [69.860712, 25.05121], [69.860694, 25.051432]], "n": 25},
+{"id": "s6983920_2511892", "sikker": false, "lat": 69.839195, "lng": 25.118924, "h": 2.9, "a": 90, "l": 7, "o": [[69.839308, 25.118846], [69.839299, 25.118794], [69.839267, 25.118872], [69.839245, 25.11882], [69.839245, 25.118794], [69.839227, 25.118794], [69.839213, 25.118833], [69.839191, 25.118846], [69.839177, 25.118885], [69.83915, 25.118911], [69.839141, 25.118963], [69.839168, 25.118963], [69.839182, 25.118989], [69.839236, 25.118989], [69.839249, 25.118976], [69.839263, 25.118924], [69.839303, 25.118911]], "n": 26},
+{"id": "s6983813_2512373", "sikker": false, "lat": 69.838126, "lng": 25.123733, "h": 2.8, "a": 120, "l": 5, "o": [[69.838185, 25.123798], [69.83818, 25.123746], [69.838153, 25.123655], [69.838113, 25.12359], [69.838059, 25.123616], [69.838037, 25.123694], [69.838037, 25.123746], [69.838046, 25.123772], [69.838099, 25.123837], [69.838162, 25.123824]], "n": 27},
+{"id": "s6986520_2505217", "sikker": false, "lat": 69.865203, "lng": 25.052175, "h": 2.7, "a": 62, "l": 11, "o": [[69.865244, 25.052188], [69.865239, 25.052122], [69.865217, 25.052135], [69.865181, 25.052109], [69.86514, 25.052109], [69.865136, 25.052135], [69.86514, 25.052214], [69.865154, 25.052227], [69.865172, 25.052292]], "n": 28},
+{"id": "s6983899_2502409", "sikker": false, "lat": 69.838989, "lng": 25.024091, "h": 2.6, "a": 92, "l": 5, "o": [[69.839025, 25.024247], [69.839011, 25.024052], [69.838975, 25.023987], [69.838953, 25.024], [69.838935, 25.024091], [69.838944, 25.024208], [69.838975, 25.024299]], "n": 29},
+{"id": "s6985316_2502000", "sikker": false, "lat": 69.853164, "lng": 25.019999, "h": 2.5, "a": 170, "l": 4, "o": [[69.853227, 25.020025], [69.853213, 25.019921], [69.853177, 25.019868], [69.853101, 25.019868], [69.85307, 25.019908], [69.853056, 25.01996], [69.853065, 25.020025], [69.853097, 25.020103], [69.853119, 25.020103], [69.853146, 25.020155], [69.853209, 25.020142]], "n": 30},
+{"id": "s6985551_2510377", "sikker": false, "lat": 69.855507, "lng": 25.103768, "h": 2.5, "a": 76, "l": 4, "o": [[69.855529, 25.103664], [69.855498, 25.103664], [69.855462, 25.103755], [69.855453, 25.103833], [69.855466, 25.103911], [69.855493, 25.103924], [69.855538, 25.103794], [69.855538, 25.10369]], "n": 31},
+{"id": "s6984938_2507236", "sikker": false, "lat": 69.84938, "lng": 25.072361, "h": 2.4, "a": 53, "l": 8, "o": [[69.849438, 25.072478], [69.849438, 25.072452], [69.849398, 25.072296], [69.849357, 25.072296], [69.849357, 25.072361], [69.849348, 25.072413], [69.849366, 25.072465], [69.84942, 25.072452]], "n": 32},
+{"id": "s6981695_2504665", "sikker": false, "lat": 69.816946, "lng": 25.046649, "h": 2.2, "a": 76, "l": 7, "o": [[69.817, 25.046701], [69.816982, 25.046636], [69.816964, 25.046623], [69.816915, 25.046493], [69.816906, 25.046493], [69.816888, 25.046571], [69.816892, 25.046623], [69.816883, 25.046649], [69.816883, 25.046701], [69.816892, 25.046727], [69.816991, 25.046727]], "n": 33},
+{"id": "s6981325_2508041", "sikker": false, "lat": 69.81325, "lng": 25.080415, "h": 1.3, "a": 6, "l": 7, "o": [[69.813259, 25.080402], [69.813245, 25.080389], [69.813241, 25.080441], [69.813254, 25.080454]], "n": 34},
+{"id": "s6989765_2504666", "sikker": true, "lat": 69.897652, "lng": 25.046662, "h": 4.0, "a": 91, "l": 9, "o": [[69.897728, 25.04661], [69.897715, 25.046571], [69.89763, 25.046558], [69.897612, 25.046597], [69.897612, 25.046662], [69.89763, 25.046727], [69.897666, 25.046779], [69.897679, 25.046779], [69.897724, 25.046701]], "n": 35},
+{"id": "s6988853_2513641", "sikker": true, "lat": 69.888526, "lng": 25.136413, "h": 2.9, "a": 101, "l": 5, "o": [[69.88858, 25.13627], [69.888562, 25.136231], [69.888526, 25.136322], [69.888486, 25.136374], [69.888455, 25.136478], [69.888455, 25.136504], [69.888491, 25.136556], [69.888517, 25.136556], [69.888535, 25.13653], [69.888553, 25.136478]], "n": 36},
+{"id": "s6988947_2515111", "sikker": true, "lat": 69.889467, "lng": 25.151113, "h": 2.7, "a": 101, "l": 2, "o": [[69.889499, 25.151074], [69.889476, 25.151048], [69.889449, 25.151048], [69.889432, 25.151074], [69.889409, 25.151139], [69.8894, 25.151243], [69.889405, 25.151322], [69.889445, 25.151322], [69.889485, 25.151269], [69.889503, 25.151217], [69.889508, 25.151113]], "n": 37},
+{"id": "s6982211_2508542", "sikker": true, "lat": 69.822107, "lng": 25.085419, "h": 2.2, "a": 22, "l": 13, "o": [[69.822107, 25.085341], [69.822094, 25.085354], [69.822085, 25.085393], [69.822085, 25.085458], [69.822094, 25.085484], [69.822121, 25.085458], [69.822121, 25.085367]], "n": 38},
+{"id": "s6987436_2509694", "sikker": true, "lat": 69.874362, "lng": 25.096939, "h": 2.0, "a": 48, "l": 6, "o": [[69.874433, 25.096874], [69.874415, 25.096835], [69.874406, 25.0969], [69.874389, 25.096848], [69.874366, 25.096861], [69.874339, 25.0969], [69.874339, 25.096965], [69.874348, 25.097004], [69.874375, 25.097004], [69.874397, 25.096952], [69.874433, 25.096913]], "n": 39},
+{"id": "s6988626_2509605", "sikker": true, "lat": 69.886259, "lng": 25.096053, "h": 2.0, "a": 96, "l": 4, "o": [[69.88629, 25.096118], [69.886286, 25.096053], [69.886268, 25.096001], [69.886245, 25.095975], [69.88621, 25.095975], [69.886201, 25.095949], [69.886178, 25.095949], [69.886169, 25.096105], [69.886183, 25.096196], [69.88621, 25.096144], [69.886272, 25.096157]], "n": 40},
+{"id": "s6989708_2504739", "sikker": true, "lat": 69.897079, "lng": 25.047392, "h": 1.9, "a": 42, "l": 2, "o": [[69.89711, 25.047327], [69.897092, 25.047288], [69.897061, 25.047288], [69.897039, 25.047366], [69.897039, 25.047392], [69.897052, 25.047444], [69.897088, 25.047444], [69.897106, 25.047392]], "n": 41},
+{"id": "s6986228_2505266", "sikker": true, "lat": 69.862283, "lng": 25.052657, "h": 1.8, "a": 28, "l": 10, "o": [[69.862283, 25.052592], [69.862274, 25.052592], [69.862256, 25.052644], [69.862256, 25.052748], [69.862278, 25.052748], [69.862296, 25.052709], [69.862301, 25.052644]], "n": 42},
+{"id": "s6987064_2504867", "sikker": true, "lat": 69.870635, "lng": 25.048669, "h": 1.5, "a": 19, "l": 4, "o": [[69.870662, 25.048643], [69.870653, 25.048604], [69.870635, 25.048604], [69.870617, 25.048643], [69.870617, 25.048682], [69.870626, 25.048708], [69.870649, 25.048708], [69.870662, 25.048669]], "n": 43},
+{"id": "s6986116_2506626", "sikker": true, "lat": 69.861156, "lng": 25.066262, "h": 1.4, "a": 18, "l": 4, "o": [[69.861174, 25.06621], [69.861143, 25.066223], [69.861148, 25.066314], [69.861165, 25.066314], [69.861174, 25.066288]], "n": 44},
+{"id": "s6986354_2505113", "sikker": true, "lat": 69.863539, "lng": 25.051132, "h": 1.0, "a": 10, "l": 5, "o": [[69.863557, 25.051093], [69.863539, 25.05108], [69.86353, 25.051132], [69.863548, 25.051158], [69.863557, 25.051132]], "n": 45},
+{"id": "s6988328_2504480", "sikker": false, "lat": 69.883278, "lng": 25.044798, "h": 3.6, "a": 81, "l": 13, "o": [[69.883319, 25.044864], [69.88331, 25.044733], [69.883283, 25.044694], [69.883261, 25.044681], [69.883225, 25.044746], [69.88322, 25.044825], [69.883252, 25.044916], [69.883296, 25.044903]], "n": 46},
+{"id": "s6984131_2511114", "sikker": false, "lat": 69.841311, "lng": 25.111144, "h": 3.2, "a": 78, "l": 24, "o": [[69.84136, 25.111313], [69.841365, 25.11117], [69.841324, 25.111053], [69.841266, 25.111066], [69.841257, 25.111105], [69.841261, 25.11117], [69.841297, 25.111235], [69.841351, 25.111274], [69.841356, 25.111327]], "n": 47},
+{"id": "s6989900_2504507", "sikker": false, "lat": 69.899, "lng": 25.045072, "h": 2.9, "a": 73, "l": 9, "o": [[69.899032, 25.044916], [69.898964, 25.045033], [69.89896, 25.04515], [69.898969, 25.045189], [69.898996, 25.045189], [69.899036, 25.045111], [69.899045, 25.045007]], "n": 48},
+{"id": "s6988215_2513093", "sikker": false, "lat": 69.882153, "lng": 25.130927, "h": 2.7, "a": 79, "l": 5, "o": [[69.882252, 25.130874], [69.882158, 25.130861], [69.882091, 25.13094], [69.882082, 25.130979], [69.88223, 25.130992]], "n": 49},
+{"id": "s6988266_2502481", "sikker": false, "lat": 69.88266, "lng": 25.024808, "h": 2.7, "a": 90, "l": 4, "o": [[69.882696, 25.024651], [69.882611, 25.024651], [69.882611, 25.024794], [69.88262, 25.024821], [69.882624, 25.024912], [69.882651, 25.024925], [69.882691, 25.024821]], "n": 50},
+{"id": "s6987820_2502624", "sikker": false, "lat": 69.8782, "lng": 25.026241, "h": 2.7, "a": 94, "l": 1, "o": [[69.878253, 25.026293], [69.878213, 25.026163], [69.8782, 25.026163], [69.878096, 25.026358], [69.878101, 25.026384], [69.878128, 25.026397], [69.878213, 25.026371], [69.878249, 25.026319]], "n": 51},
+{"id": "s6981358_2504492", "sikker": false, "lat": 69.813583, "lng": 25.044916, "h": 2.3, "a": 34, "l": 6, "o": [[69.813605, 25.044851], [69.813587, 25.044825], [69.813569, 25.044838], [69.81356, 25.044955], [69.813587, 25.045007], [69.81361, 25.044968]], "n": 52},
+{"id": "s6985689_2505245", "sikker": false, "lat": 69.856889, "lng": 25.052448, "h": 2.3, "a": 74, "l": 25, "o": [[69.856925, 25.052487], [69.85692, 25.052409], [69.856894, 25.052318], [69.856876, 25.052318], [69.856849, 25.052357], [69.856835, 25.052422], [69.85684, 25.0525], [69.856858, 25.052552], [69.856907, 25.052539]], "n": 53},
+{"id": "s6989445_2506949", "sikker": false, "lat": 69.894449, "lng": 25.069494, "h": 2.3, "a": 65, "l": 19, "o": [[69.894517, 25.069507], [69.894485, 25.069455], [69.894431, 25.069442], [69.894423, 25.069468], [69.894423, 25.069533], [69.894449, 25.06965], [69.89449, 25.069624]], "n": 54}
+],
+NGU=[
+{"id": "n6984195_2507606", "ngu": true, "stor": true, "sikker": true, "lat": 69.841947, "lng": 25.076062, "km": 0.3, "h": 0, "l": 99, "n": 55, "nr": 1},
+{"id": "n6984759_2507474", "ngu": true, "stor": true, "sikker": true, "lat": 69.847595, "lng": 25.074741, "km": 1.0, "h": 0, "l": 99, "n": 56, "nr": 2},
+{"id": "n6985011_2507582", "ngu": true, "stor": false, "sikker": true, "lat": 69.850113, "lng": 25.07582, "km": 1.2, "h": 0, "l": 99, "n": 57, "nr": 3},
+{"id": "n6984915_2508408", "ngu": true, "stor": false, "sikker": true, "lat": 69.849148, "lng": 25.084084, "km": 1.2, "h": 0, "l": 99, "n": 58, "nr": 4},
+{"id": "n6984969_2507499", "ngu": true, "stor": false, "sikker": true, "lat": 69.849693, "lng": 25.07499, "km": 1.2, "h": 0, "l": 99, "n": 59, "nr": 5},
+{"id": "n6984934_2508266", "ngu": true, "stor": false, "sikker": true, "lat": 69.849335, "lng": 25.082656, "km": 1.2, "h": 0, "l": 99, "n": 60, "nr": 6},
+{"id": "n6984785_2509762", "ngu": true, "stor": true, "sikker": true, "lat": 69.847849, "lng": 25.097623, "km": 1.3, "h": 0, "l": 99, "n": 61, "nr": 7},
+{"id": "n6985043_2507402", "ngu": true, "stor": false, "sikker": true, "lat": 69.850434, "lng": 25.074025, "km": 1.3, "h": 0, "l": 99, "n": 62, "nr": 8},
+{"id": "n6985016_2508398", "ngu": true, "stor": false, "sikker": true, "lat": 69.850161, "lng": 25.083977, "km": 1.3, "h": 0, "l": 99, "n": 63, "nr": 9},
+{"id": "n6984980_2501951", "ngu": true, "stor": false, "sikker": true, "lat": 69.849802, "lng": 25.019515, "km": 2.4, "h": 0, "l": 99, "n": 64, "nr": 10},
+{"id": "n6985014_2501629", "ngu": true, "stor": false, "sikker": true, "lat": 69.850139, "lng": 25.01629, "km": 2.6, "h": 0, "l": 99, "n": 65, "nr": 11},
+{"id": "n6984936_2501527", "ngu": true, "stor": false, "sikker": true, "lat": 69.84936, "lng": 25.015268, "km": 2.6, "h": 0, "l": 99, "n": 66, "nr": 12},
+{"id": "n6986621_2506147", "ngu": true, "stor": false, "sikker": true, "lat": 69.866211, "lng": 25.061467, "km": 3.1, "h": 0, "l": 99, "n": 67, "nr": 13},
+{"id": "n6986682_2506178", "ngu": true, "stor": false, "sikker": true, "lat": 69.866823, "lng": 25.061781, "km": 3.1, "h": 0, "l": 99, "n": 68, "nr": 14},
+{"id": "n6986691_2506043", "ngu": true, "stor": false, "sikker": true, "lat": 69.866908, "lng": 25.060434, "km": 3.2, "h": 0, "l": 99, "n": 69, "nr": 15},
+{"id": "n6986786_2506793", "ngu": true, "stor": false, "sikker": true, "lat": 69.867858, "lng": 25.06793, "km": 3.2, "h": 0, "l": 99, "n": 70, "nr": 16},
+{"id": "n6986832_2506464", "ngu": true, "stor": true, "sikker": true, "lat": 69.868319, "lng": 25.064641, "km": 3.3, "h": 0, "l": 99, "n": 71, "nr": 17},
+{"id": "n6986907_2506306", "ngu": true, "stor": true, "sikker": true, "lat": 69.869074, "lng": 25.06306, "km": 3.4, "h": 0, "l": 99, "n": 72, "nr": 18},
+{"id": "n6986964_2506176", "ngu": true, "stor": false, "sikker": true, "lat": 69.869636, "lng": 25.061764, "km": 3.5, "h": 0, "l": 99, "n": 73, "nr": 19},
+{"id": "n6986887_2503105", "ngu": true, "stor": false, "sikker": true, "lat": 69.86887, "lng": 25.031053, "km": 3.7, "h": 0, "l": 99, "n": 74, "nr": 20},
+{"id": "n6986922_2503283", "ngu": true, "stor": false, "sikker": true, "lat": 69.869224, "lng": 25.032831, "km": 3.7, "h": 0, "l": 99, "n": 75, "nr": 21},
+{"id": "n6987072_2503038", "ngu": true, "stor": false, "sikker": true, "lat": 69.870723, "lng": 25.030384, "km": 3.9, "h": 0, "l": 99, "n": 76, "nr": 22},
+{"id": "n6987138_2503084", "ngu": true, "stor": false, "sikker": true, "lat": 69.871382, "lng": 25.030844, "km": 4.0, "h": 0, "l": 99, "n": 77, "nr": 23},
+{"id": "n6987132_2503270", "ngu": true, "stor": false, "sikker": true, "lat": 69.871322, "lng": 25.032696, "km": 4.0, "h": 0, "l": 99, "n": 78, "nr": 24},
+{"id": "n6987206_2503140", "ngu": true, "stor": false, "sikker": true, "lat": 69.872062, "lng": 25.031401, "km": 4.0, "h": 0, "l": 99, "n": 79, "nr": 25},
+{"id": "n6987228_2502775", "ngu": true, "stor": false, "sikker": true, "lat": 69.87228, "lng": 25.027754, "km": 4.1, "h": 0, "l": 99, "n": 80, "nr": 26},
+{"id": "n6987284_2503051", "ngu": true, "stor": false, "sikker": true, "lat": 69.872841, "lng": 25.030509, "km": 4.1, "h": 0, "l": 99, "n": 81, "nr": 27},
+{"id": "n6987493_2503738", "ngu": true, "stor": true, "sikker": true, "lat": 69.874926, "lng": 25.037376, "km": 4.3, "h": 0, "l": 99, "n": 82, "nr": 28},
+{"id": "n6987605_2504224", "ngu": true, "stor": false, "sikker": true, "lat": 69.876049, "lng": 25.042239, "km": 4.3, "h": 0, "l": 99, "n": 83, "nr": 29},
+{"id": "n6987613_2504063", "ngu": true, "stor": false, "sikker": true, "lat": 69.876126, "lng": 25.040632, "km": 4.3, "h": 0, "l": 99, "n": 84, "nr": 30},
+{"id": "n6987604_2504494", "ngu": true, "stor": false, "sikker": true, "lat": 69.876043, "lng": 25.044943, "km": 4.3, "h": 0, "l": 99, "n": 85, "nr": 31},
+{"id": "n6987672_2504155", "ngu": true, "stor": false, "sikker": true, "lat": 69.876717, "lng": 25.041545, "km": 4.4, "h": 0, "l": 99, "n": 86, "nr": 32},
+{"id": "n6987659_2504462", "ngu": true, "stor": false, "sikker": true, "lat": 69.876589, "lng": 25.044622, "km": 4.4, "h": 0, "l": 99, "n": 87, "nr": 33},
+{"id": "n6987826_2502287", "ngu": true, "stor": true, "sikker": true, "lat": 69.878256, "lng": 25.02287, "km": 4.8, "h": 0, "l": 99, "n": 88, "nr": 34},
+{"id": "n6987816_2502055", "ngu": true, "stor": false, "sikker": true, "lat": 69.878161, "lng": 25.020552, "km": 4.8, "h": 0, "l": 99, "n": 89, "nr": 35},
+{"id": "n6988009_2502740", "ngu": true, "stor": false, "sikker": true, "lat": 69.880093, "lng": 25.0274, "km": 4.9, "h": 0, "l": 99, "n": 90, "nr": 36},
+{"id": "n6988096_2502773", "ngu": true, "stor": false, "sikker": true, "lat": 69.880956, "lng": 25.027727, "km": 5.0, "h": 0, "l": 99, "n": 91, "nr": 37},
+{"id": "n6988262_2504285", "ngu": true, "stor": false, "sikker": true, "lat": 69.88262, "lng": 25.042852, "km": 5.0, "h": 0, "l": 99, "n": 92, "nr": 38},
+{"id": "n6988072_2502551", "ngu": true, "stor": false, "sikker": true, "lat": 69.880725, "lng": 25.025509, "km": 5.0, "h": 0, "l": 99, "n": 93, "nr": 39},
+{"id": "n6988032_2502166", "ngu": true, "stor": false, "sikker": true, "lat": 69.880317, "lng": 25.021665, "km": 5.0, "h": 0, "l": 99, "n": 94, "nr": 40},
+{"id": "n6988256_2504460", "ngu": true, "stor": false, "sikker": true, "lat": 69.882556, "lng": 25.0446, "km": 5.0, "h": 0, "l": 99, "n": 95, "nr": 41},
+{"id": "n6988269_2504491", "ngu": true, "stor": false, "sikker": true, "lat": 69.882689, "lng": 25.044915, "km": 5.0, "h": 0, "l": 99, "n": 96, "nr": 42},
+{"id": "n6988117_2502886", "ngu": true, "stor": false, "sikker": true, "lat": 69.881169, "lng": 25.028861, "km": 5.0, "h": 0, "l": 99, "n": 97, "nr": 43},
+{"id": "n6988318_2504203", "ngu": true, "stor": false, "sikker": true, "lat": 69.883178, "lng": 25.042032, "km": 5.1, "h": 0, "l": 99, "n": 98, "nr": 44},
+{"id": "n6988093_2502414", "ngu": true, "stor": false, "sikker": true, "lat": 69.88093, "lng": 25.024143, "km": 5.1, "h": 0, "l": 99, "n": 99, "nr": 45},
+{"id": "n6988345_2502260", "ngu": true, "stor": false, "sikker": true, "lat": 69.883451, "lng": 25.022596, "km": 5.3, "h": 0, "l": 99, "n": 100, "nr": 46},
+{"id": "n6988507_2502659", "ngu": true, "stor": false, "sikker": true, "lat": 69.885069, "lng": 25.02659, "km": 5.5, "h": 0, "l": 99, "n": 101, "nr": 47},
+{"id": "n6989234_2504141", "ngu": true, "stor": false, "sikker": true, "lat": 69.892339, "lng": 25.041409, "km": 6.1, "h": 0, "l": 99, "n": 102, "nr": 48},
+{"id": "n6989345_2504032", "ngu": true, "stor": false, "sikker": true, "lat": 69.893452, "lng": 25.040322, "km": 6.2, "h": 0, "l": 99, "n": 103, "nr": 49},
+{"id": "n6989337_2503869", "ngu": true, "stor": false, "sikker": true, "lat": 69.893366, "lng": 25.038685, "km": 6.2, "h": 0, "l": 99, "n": 104, "nr": 50},
+{"id": "n6989301_2504160", "ngu": true, "stor": false, "sikker": true, "lat": 69.893013, "lng": 25.041595, "km": 6.2, "h": 0, "l": 99, "n": 105, "nr": 51},
+{"id": "n6989386_2503719", "ngu": true, "stor": false, "sikker": true, "lat": 69.893856, "lng": 25.037194, "km": 6.3, "h": 0, "l": 99, "n": 106, "nr": 52},
+{"id": "n6989549_2499824", "ngu": true, "stor": true, "sikker": true, "lat": 69.895487, "lng": 24.998242, "km": 7.0, "h": 0, "l": 99, "n": 107, "nr": 53},
+{"id": "n6990511_2499678", "ngu": true, "stor": false, "sikker": true, "lat": 69.905115, "lng": 24.996785, "km": 8.0, "h": 0, "l": 99, "n": 108, "nr": 54},
+{"id": "n6990554_2499498", "ngu": true, "stor": false, "sikker": true, "lat": 69.905545, "lng": 24.994983, "km": 8.0, "h": 0, "l": 99, "n": 109, "nr": 55},
+{"id": "n6990754_2499420", "ngu": true, "stor": false, "sikker": true, "lat": 69.907545, "lng": 24.994199, "km": 8.2, "h": 0, "l": 99, "n": 110, "nr": 56},
+{"id": "n6990767_2499067", "ngu": true, "stor": false, "sikker": true, "lat": 69.907666, "lng": 24.990671, "km": 8.3, "h": 0, "l": 99, "n": 111, "nr": 57},
+{"id": "n6992002_2495607", "ngu": true, "stor": true, "sikker": true, "lat": 69.920018, "lng": 24.956074, "km": 10.1, "h": 0, "l": 99, "n": 112, "nr": 58},
+{"id": "n6992073_2495801", "ngu": true, "stor": false, "sikker": true, "lat": 69.920731, "lng": 24.958006, "km": 10.2, "h": 0, "l": 99, "n": 113, "nr": 59},
+{"id": "n6993155_2495869", "ngu": true, "stor": false, "sikker": true, "lat": 69.931552, "lng": 24.95869, "km": 11.2, "h": 0, "l": 99, "n": 114, "nr": 60},
+{"id": "n6996057_2490317", "ngu": true, "stor": true, "sikker": true, "lat": 69.960571, "lng": 24.903174, "km": 15.1, "h": 0, "l": 99, "n": 115, "nr": 61},
+{"id": "n6997215_2497006", "ngu": true, "stor": false, "sikker": true, "lat": 69.972146, "lng": 24.970063, "km": 15.4, "h": 0, "l": 99, "n": 116, "nr": 62},
+{"id": "n6996185_2487654", "ngu": true, "stor": true, "sikker": true, "lat": 69.961852, "lng": 24.876544, "km": 15.7, "h": 0, "l": 99, "n": 117, "nr": 63},
+{"id": "n6998264_2490424", "ngu": true, "stor": true, "sikker": true, "lat": 69.982635, "lng": 24.904238, "km": 17.3, "h": 0, "l": 99, "n": 118, "nr": 64},
+{"id": "n6998243_2490357", "ngu": true, "stor": true, "sikker": true, "lat": 69.98243, "lng": 24.90357, "km": 17.3, "h": 0, "l": 99, "n": 119, "nr": 65},
+{"id": "n6998142_2487668", "ngu": true, "stor": false, "sikker": true, "lat": 69.981418, "lng": 24.876682, "km": 17.6, "h": 0, "l": 99, "n": 120, "nr": 66},
+{"id": "n6999084_2495022", "ngu": true, "stor": false, "sikker": true, "lat": 69.990839, "lng": 24.950216, "km": 17.6, "h": 0, "l": 99, "n": 121, "nr": 67},
+{"id": "n6998218_2487976", "ngu": true, "stor": false, "sikker": true, "lat": 69.982178, "lng": 24.879759, "km": 17.6, "h": 0, "l": 99, "n": 122, "nr": 68},
+{"id": "n6998292_2488111", "ngu": true, "stor": false, "sikker": true, "lat": 69.98292, "lng": 24.881112, "km": 17.7, "h": 0, "l": 99, "n": 123, "nr": 69},
+{"id": "n6998374_2488672", "ngu": true, "stor": false, "sikker": true, "lat": 69.983735, "lng": 24.886724, "km": 17.7, "h": 0, "l": 99, "n": 124, "nr": 70},
+{"id": "n6998432_2488433", "ngu": true, "stor": false, "sikker": true, "lat": 69.984323, "lng": 24.88433, "km": 17.8, "h": 0, "l": 99, "n": 125, "nr": 71},
+{"id": "n6999468_2495765", "ngu": true, "stor": true, "sikker": true, "lat": 69.994685, "lng": 24.957651, "km": 17.9, "h": 0, "l": 99, "n": 126, "nr": 72},
+{"id": "n6999597_2495666", "ngu": true, "stor": true, "sikker": true, "lat": 69.995974, "lng": 24.956656, "km": 18.1, "h": 0, "l": 99, "n": 127, "nr": 73},
+{"id": "n6999607_2495387", "ngu": true, "stor": true, "sikker": true, "lat": 69.996066, "lng": 24.953872, "km": 18.1, "h": 0, "l": 99, "n": 128, "nr": 74},
+{"id": "n6999741_2495878", "ngu": true, "stor": true, "sikker": true, "lat": 69.997405, "lng": 24.958782, "km": 18.2, "h": 0, "l": 99, "n": 129, "nr": 75},
+{"id": "n6999633_2495145", "ngu": true, "stor": true, "sikker": true, "lat": 69.996326, "lng": 24.951451, "km": 18.2, "h": 0, "l": 99, "n": 130, "nr": 76},
+{"id": "n6998933_2489044", "ngu": true, "stor": false, "sikker": true, "lat": 69.989332, "lng": 24.890435, "km": 18.2, "h": 0, "l": 99, "n": 131, "nr": 77},
+{"id": "n6998840_2488703", "ngu": true, "stor": false, "sikker": true, "lat": 69.9884, "lng": 24.887031, "km": 18.2, "h": 0, "l": 99, "n": 132, "nr": 78},
+{"id": "n6998792_2488263", "ngu": true, "stor": false, "sikker": true, "lat": 69.987924, "lng": 24.882627, "km": 18.2, "h": 0, "l": 99, "n": 133, "nr": 79},
+{"id": "n6999202_2490745", "ngu": true, "stor": false, "sikker": true, "lat": 69.992018, "lng": 24.907448, "km": 18.2, "h": 0, "l": 99, "n": 134, "nr": 80},
+{"id": "n6998882_2488847", "ngu": true, "stor": false, "sikker": true, "lat": 69.988818, "lng": 24.888465, "km": 18.2, "h": 0, "l": 99, "n": 135, "nr": 81},
+{"id": "n6999751_2495455", "ngu": true, "stor": true, "sikker": true, "lat": 69.997507, "lng": 24.954545, "km": 18.3, "h": 0, "l": 99, "n": 136, "nr": 82},
+{"id": "n6999300_2490711", "ngu": true, "stor": false, "sikker": true, "lat": 69.993005, "lng": 24.907108, "km": 18.3, "h": 0, "l": 99, "n": 137, "nr": 83},
+{"id": "n6998951_2488444", "ngu": true, "stor": false, "sikker": true, "lat": 69.989515, "lng": 24.884439, "km": 18.3, "h": 0, "l": 99, "n": 138, "nr": 84},
+{"id": "n6998977_2488791", "ngu": true, "stor": false, "sikker": true, "lat": 69.989774, "lng": 24.887905, "km": 18.3, "h": 0, "l": 99, "n": 139, "nr": 85},
+{"id": "n6999010_2488981", "ngu": true, "stor": false, "sikker": true, "lat": 69.990099, "lng": 24.889806, "km": 18.3, "h": 0, "l": 99, "n": 140, "nr": 86},
+{"id": "n6999893_2490890", "ngu": true, "stor": false, "sikker": true, "lat": 69.998927, "lng": 24.908895, "km": 18.9, "h": 0, "l": 99, "n": 141, "nr": 87}
+],STEINER=[...FUNN,...NGU];
+const SKYTE=[[69.964558, 25.457626], [69.942141, 25.222627], [69.939614, 25.199091], [69.944298, 25.029669], [69.940292, 24.965709], [69.937334, 24.970919], [69.935362, 24.972716], [69.930615, 24.939658], [69.919083, 24.949899], [69.862007, 24.942532], [69.848085, 24.983496], [69.848889, 25.040449], [69.836941, 25.143935], [69.841461, 25.215441], [69.843133, 25.23682], [69.850932, 25.27455], [69.881049, 25.464454]],LEIR=[[69.908902, 24.995353], [69.90884, 24.994635], [69.908285, 24.992658], [69.908347, 24.990862], [69.905754, 24.987448], [69.905199, 24.987628], [69.903841, 24.989784], [69.903347, 24.989784], [69.902421, 24.988526], [69.901742, 24.988706], [69.900322, 24.99158], [69.897605, 24.991401], [69.897358, 24.994275], [69.900075, 24.999306], [69.90063, 25.000025], [69.901433, 25.000384], [69.901433, 25.001462], [69.900939, 25.00236], [69.900939, 25.003079], [69.901618, 25.007031], [69.901495, 25.009547], [69.904458, 25.012062], [69.90489, 25.011882], [69.905446, 25.010804], [69.905384, 25.009906], [69.90631, 25.005055], [69.90847, 25.000743], [69.908655, 24.998587], [69.908594, 24.99733], [69.907791, 24.997509], [69.907668, 24.998228], [69.907421, 24.998408], [69.906989, 24.997509], [69.906989, 24.99697], [69.907976, 24.996072], [69.908347, 24.996072]];
+const inni=(la,ln,P)=>{let x=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [a,b]=P[i],[c,d]=P[j];if((b>ln)!==(d>ln)&&la<(c-a)*(ln-b)/(d-b)+a)x=!x}return x};
+const sone=s=>inni(s.lat,s.lng,LEIR)?"leir":inni(s.lat,s.lng,SKYTE)?"felt":"";
+const F=window.FELTAPP;
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),no=n=>Number(n).toFixed(1).replace(".",",");
+const STATUS={ubesokt:"Ubesøkt",verifisert:"Bekreftet",avvist:"Ikke stein"};
+let p={lag:"topo",f:"alle",tre:false,sort:"g",k:"alle",op:.8,sky:true,tur:false,kval:"",fra:"",til:"",gatt:"",skyF:""};try{Object.assign(p,JSON.parse(localStorage.bf||"{}"));if(p.sort==="s")p.sort="g"}catch{}
+// Feltene som registreres med trykk: [nøkkel, navn, flere valg?, valg]
+const FELT=[["kvalitet","Kvalitet",0,["Dårlig","Grei","Bra","Topp"]],["hoyde","Høyde",0,["Under 2 m","2–3 m","3–4 m","4–5 m","Over 5 m"]],["form","Form, flere valg",1,["Sva","Vertikal","Overheng","Tak"]],["landing","Landing",0,["Flat","Skrå","Steinete","Våt"]],["overflate","Overflate, flere valg",1,["Ren","Mose","Løs","Skarp"]]];
+const FARGER=[["rød","#e5391b","#fff"],["gul","#ffd21f","#111"],["blå","#2f7fff","#fff"],["grønn","#2ec46b","#111"],["rosa","#ff6fc0","#111"],["turkis","#1fd6d6","#111"],["oransje","#ff9320","#111"],["lilla","#9a5cff","#fff"]];
+const farge=(l,i)=>FARGER.find(f=>f[0]===l.farge)||FARGER[i%FARGER.length];
+const HOYDE=FELT[1][3],GRADER=["3","4","5","5+",...["6","7","8"].flatMap(n=>["A","A+","B","B+","C","C+"].map(x=>n+x)).slice(0,-1),"Prosjekt"],START=["Sittende","Stående"],LSTATUS=["Sett","Prøvd","Gått"];
+const huskP=()=>{try{localStorage.bf=JSON.stringify(p)}catch{}};
+// Felt: {id:{status,notat,lat?,lng?}} ligger i databasen, så de følger deg mellom enheter.
+let pos=null,omrAapen=null,dl,solDato="",flytter=null,nyPark=false,felt={},db=null,assets=null,valgt=null;
+const liste=x=>Array.isArray(x)?x:[],linjer=id=>liste(felt[id]?.linjer),bilder=id=>liste(felt[id]?.bilder);
+const egne=()=>Object.entries(felt).filter(([i,d])=>i[0]==="e"&&Number.isFinite(d.lat)&&Number.isFinite(d.lng)).map(([id,d])=>({id,egen:true,sikker:true,lat:d.lat,lng:d.lng,h:0,l:99,n:0}));
+const alle=()=>[...STEINER,...egne()].map(s=>{const f=felt[s.id]?.flytt;return f&&Number.isFinite(f.lat)&&Number.isFinite(f.lng)?{...s,lat:f.lat,lng:f.lng,o:null,fra:[s.lat,s.lng]}:s});
+const parker=()=>Object.entries(felt).filter(([i,d])=>i[0]==="p"&&d.type==="parkering"&&Number.isFinite(d.lat)&&Number.isFinite(d.lng)).map(([id,d])=>({id,park:true,navn:String(d.navn||"").trim()||"Parkering",lat:Number.isFinite(d.flytt?.lat)?d.flytt.lat:d.lat,lng:Number.isFinite(d.flytt?.lng)?d.flytt.lng:d.lng}));
+const finn=id=>alle().find(s=>s.id===id)||parker().find(s=>s.id===id);
+let sok="";
+const erGatt=l=>l.status==="Gått"||liste(l.gaatt).length>0,gradNr=l=>l.grad==="Prosjekt"?-1:GRADER.indexOf(l.grad);
+const flereAktive=()=>[p.kval,p.fra,p.til,p.gatt,p.skyF,p.tur].filter(Boolean).length,filterPaa=()=>flereAktive()>0||p.f!=="alle"||p.k!=="alle"||!!sok;
+function passer(s){const d=felt[s.id]||{},l=linjer(s.id);
+  if(p.f!=="alle"&&st(s)!==p.f)return false;if(p.k!=="alle"&&(p.k==="ngu")!==!!s.ngu)return false;
+  if(p.tur&&!d.vil)return false;if(p.kval&&FELT[0][3].indexOf(d.kvalitet)<+p.kval)return false;
+  if((p.fra||p.til)&&!l.some(x=>{const g=gradNr(x);return g>=0&&(!p.fra||g>=GRADER.indexOf(p.fra))&&(!p.til||g<=GRADER.indexOf(p.til))}))return false;
+  if(p.gatt&&!l.some(x=>erGatt(x)===(p.gatt==="ja")))return false;
+  if(p.skyF&&!!sone(s)!==(p.skyF==="inne"))return false;
+  if(sok){const h=[navn(s),kilde(s),d.notat,d.adkomst,...l.flatMap(x=>[x.navn,x.grad,x.notat,...liste(x.gaatt).map(g=>g.hvem)])].join(" ").toLowerCase();if(!sok.toLowerCase().split(/\s+/).every(o=>h.includes(o)))return false}
+  return true}
+const regH=s=>HOYDE.indexOf(felt[s.id]?.hoyde),hoydeTall=s=>regH(s)<0?s.h:regH(s)+1.5,kortH=s=>["<2","2–3","3–4","4–5",">5"][regH(s)];
+function sammendrag(id){const d=felt[id]||{},l=linjer(id),g=Math.max(-1,...l.filter(x=>x.grad!=="Prosjekt").map(x=>GRADER.indexOf(x.grad)));
+  return [d.kvalitet,d.hoyde,...liste(d.form),l.length&&l.length+(l.length===1?" linje":" linjer"),g>=0&&(l.length===1?GRADER[g]:"opptil "+GRADER[g]),bilder(id).length&&bilder(id).length+(bilder(id).length===1?" bilde":" bilder")].filter(Boolean).map((x,i)=>i?String(x).toLowerCase().replace(/(\d)([abc])/,(m,a,b)=>a+b.toUpperCase()):x).join(", ")}
+const st=s=>STATUS[felt[s.id]?.status]?felt[s.id].status:"ubesokt",kilde=s=>s.egen?"Egen stein":s.ngu?"NGU-blokk "+s.nr:"Stein "+s.n+" i høydedata",egetNavn=s=>String(felt[s.id]?.navn||"").trim(),navn=s=>egetNavn(s)||kilde(s),kortNavn=s=>{const n=[...egetNavn(s)];return esc(n.length>16?n.slice(0,15).join("").trim()+"…":n.join(""))};
+const vis=()=>alle().filter(s=>s.id===valgt||omrAapen?.includes(s.id)||((s.sikker||p.tre||st(s)==="verifisert"||felt[s.id]?.vil||sok)&&passer(s)));
+
+const map=L.map("map",{zoomControl:false,attributionControl:true,minZoom:10,maxZoom:19,maxBounds:L.latLngBounds(VID).pad(.2)}).setView([69.839,25.075],13);
+L.control.zoom({position:"bottomright"}).addTo(map);map.attributionControl.setPrefix(false).addAttribution("© Kartverket, NGU");
+map.createPane("vid").style.zIndex=190;map.createPane("oversikt").style.zIndex=200;map.createPane("detalj").style.zIndex=210;
+let over,vid,bit={};const merker=L.layerGroup().addTo(map),skyLag=L.layerGroup([L.polygon(SKYTE,{color:"#c2188b",weight:2.5,dashArray:"8 6",fillColor:"#c2188b",fillOpacity:.05,interactive:false}),L.polygon(LEIR,{color:"#c2188b",weight:2,fillColor:"#c2188b",fillOpacity:.22,interactive:false})]);
+const skyVis=()=>{p.sky?skyLag.addTo(map):skyLag.remove();$("sky").setAttribute("aria-pressed",!!p.sky)};
+function kartlag(){
+  if(over){over.remove();vid.remove()}for(const k in bit)bit[k].remove();bit={};
+  vid=L.imageOverlay(`kart/${p.lag}_v.jpg`,VID,{pane:"vid"}).addTo(map);over=L.imageOverlay(`kart/${p.lag}_o.jpg`,RUTE,{pane:"oversikt"}).addTo(map);
+  for(const b of document.querySelectorAll("[data-k]"))b.setAttribute("aria-pressed",b.dataset.k===p.lag);detaljer();
+}
+// Bare detaljbildene som er i utsnittet holdes i minnet.
+function detaljer(){const v=map.getBounds(),z=map.getZoom();for(const [i,j,b] of BITER){const k=i+"_"+j,inne=z>=14&&v.intersects(b);if(inne&&!bit[k])bit[k]=L.imageOverlay(`kart/${p.lag}_${k}.jpg`,b,{pane:"detalj"}).addTo(map);else if(!inne&&bit[k]){bit[k].remove();delete bit[k]}}}
+map.on("moveend",detaljer);map.on("zoomend",()=>tegn());
+document.querySelector(".lag").onclick=e=>{const k=e.target.dataset.k;if(k){p.lag=k;huskP();kartlag()}};
+function tegn(){
+  merker.clearLayers();const l=vis(),z=map.getZoom(),nVil=alle().filter(s=>felt[s.id]?.vil).length;$("tur").textContent=nVil?`Turliste (${nVil})`:"Turliste";$("tur").setAttribute("aria-pressed",!!p.tur);$("null").hidden=!filterPaa()||!!flytter;$("flereT").textContent=flereAktive()?`Flere filtre (${flereAktive()} på)`:"Flere filtre";
+  for(const q of parker())if(z>=12||q.id===valgt)L.marker([q.lat,q.lng],{title:q.navn,zIndexOffset:50,icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,17],html:`<div class="treff"><div class="pin park ${q.id===valgt?"valgt":""}">P</div></div>`})}).addTo(merker).on("click",e=>{L.DomEvent.stop(e);if(!plass&&!flytter)aapne(q.id)});$("antall").textContent=l.length;
+  for(const s of l){
+    const ap=e=>{L.DomEvent.stop(e);if(!plass&&!flytter)aapne(s.id)};
+    if(s.o&&z>=16)L.polygon(s.o,{color:"#d63a12",weight:2,fillOpacity:.1}).addTo(merker).on("click",ap);
+    L.marker([s.lat,s.lng],{title:navn(s),zIndexOffset:s.id===valgt?900:s.sikker?100:0,icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,z>=16&&!s.ngu&&!s.egen?40:17],html:`<div class="treff"><div class="pin ${z>=15||s.id===valgt?"navn":""} ${s.ngu?"ngu"+(s.stor?" stor":""):""} ${st(s)} ${s.sikker?"":"tre"} ${felt[s.id]?.vil?"vil":""} ${s.id===valgt||omrAapen?.includes(s.id)?"valgt":""}">${z>=15||s.id===valgt?(kortNavn(s)||(kortH(s)||(s.h?no(s.h):s.ngu?(s.stor?"Stor":"Liten"):"+")).replace("<","&lt;")):""}</div></div>`})}).addTo(merker).on("click",ap);
+  }
+  const r=l.slice().sort((a,b)=>p.sort==="n"&&pos?map.distance(pos.ll,[a.lat,a.lng])-map.distance(pos.ll,[b.lat,b.lng]):p.sort==="l"?a.l-b.l:p.sort==="h"?hoydeTall(b)-hoydeTall(a):p.sort==="q"?FELT[0][3].indexOf(felt[b.id]?.kvalitet)-FELT[0][3].indexOf(felt[a.id]?.kvalitet)||a.n-b.n:a.n-b.n);
+  $("rader").innerHTML=r.map(s=>`<li><button data-id="${esc(s.id)}"><span class="st ${s.ngu?"ngu":""} ${st(s)}">${kortH(s)?esc(kortH(s))+" m":s.h?no(s.h)+" m":s.ngu?(s.stor?"Stor":"Liten"):"egen"}</span><span><b>${esc(navn(s))}</b><small>${egetNavn(s)?kilde(s)+". ":""}${STATUS[st(s)]}${s.sikker?"":", mulig"}${s.egen?"":s.ngu?`, ${s.stor?"stor blokk":"blokk"}, ${no(s.km)} km fra Skoganvarre`:`, ${s.a} m², landing ${s.l}°`}${sone(s)?", i skytefeltet":""}${felt[s.id]?.vil?", på turlista":""}</small>${sammendrag(s.id)?`<small style="display:block;color:var(--ink)">${esc(sammendrag(s.id))}</small>`:""}</span></button></li>`).join("")||"<li><p>Ingen steiner passer filteret.</p><button id=\"null2\" style=\"display:block;width:auto;border:1px solid var(--line);border-radius:10px;padding:0 14px\">Nullstill filter</button></li>";
+  const om=p.w==="omr";$("omrvis").hidden=!om;$("steinvis").hidden=om;for(const b of $("visning").children)b.setAttribute("aria-pressed",(b.dataset.w==="omr")===om);if(om&&!$("liste").hidden)tegnOmr();
+  $("filter").innerHTML=Object.entries({alle:"Alle",...STATUS}).map(([k,n])=>`<button data-f="${k}" aria-pressed="${k===p.f}">${n}</button>`).join("");
+}
+$("filter").onclick=e=>{const f=e.target.dataset.f;if(f){p.f=f;huskP();tegn()}};
+const kilder=()=>{$("kilde").innerHTML=Object.entries({alle:"Alle kilder",funn:"Fra høydedata",ngu:"NGU-kart"}).map(([k,n])=>`<button data-kl="${k}" aria-pressed="${k===p.k}">${n}</button>`).join("")};kilder();
+$("kilde").onclick=e=>{const k=e.target.dataset.kl;if(k){p.k=k;huskP();kilder();tegn()}};
+const nullstill=()=>{Object.assign(p,{f:"alle",k:"alle",tur:false,kval:"",fra:"",til:"",gatt:"",skyF:""});sok="";huskP();filterFelt();kilder();tegn()};
+function filterFelt(){$("sok").value=sok;$("fKval").value=p.kval;$("fFra").value=p.fra;$("fTil").value=p.til;$("fGatt").value=p.gatt;$("fSky").value=p.skyF;$("fTur").checked=!!p.tur}
+for(const i of["fFra","fTil"])$(i).innerHTML='<option value="">Alle</option>'+GRADER.slice(0,-1).map(g=>`<option>${g}</option>`).join("");filterFelt();$("flere").open=flereAktive()>0;
+for(const [i,k] of[["fKval","kval"],["fFra","fra"],["fTil","til"],["fGatt","gatt"],["fSky","skyF"]])$(i).onchange=e=>{p[k]=e.target.value;huskP();tegn()};
+$("fTur").onchange=e=>{p.tur=e.target.checked;huskP();tegn()};$("sok").oninput=e=>{sok=e.target.value.trim();tegn()};$("null").onclick=nullstill;
+$("sky").onclick=()=>{p.sky=!p.sky;huskP();skyVis()};
+$("tur").onclick=()=>{const n=alle().filter(s=>felt[s.id]?.vil);if(!n.length){hint("Turlista er tom. Åpne en stein og trykk «Vil besøke».");clearTimeout(hintT);hintT=setTimeout(()=>hint(),4000);return}p.tur=!p.tur;if(valgt)lukk();huskP();filterFelt();tegn();if(p.tur){const v=vis();if(v.length)map.fitBounds(L.latLngBounds(v.map(s=>[s.lat,s.lng])),{padding:[60,60],maxZoom:16,animate:false})}};let hintT;
+$("treTekst").textContent=`Vis også ${STEINER.filter(s=>!s.sikker).length} mulige treff`;
+$("trær").checked=p.tre;$("trær").onchange=e=>{p.tre=e.target.checked;huskP();tegn()};
+$("sorter").value=p.sort;$("sorter").onchange=e=>{if(e.target.value==="n"&&!pos)gpsPaa();p.sort=e.target.value;huskP();tegn()};
+$("rader").onclick=e=>{sett=new Set();const b=e.target.closest("button");if(b?.id==="null2")return nullstill();if(b){fane("kart");const s=finn(b.dataset.id);map.setView([s.lat,s.lng],17,{animate:false});aapne(s.id)}};
+function fane(v){for(const i of["kart","liste","om"])$(i).hidden=i!==v;for(const b of document.querySelectorAll("nav button"))b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");if(v==="kart")map.invalidateSize();else lukk();if(v==="liste"&&p.w==="omr")tegnOmr()}
+document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b){if(flytter)flyttSlutt();fane(b.dataset.v)}};
+
+// Lagring: endringer ligger på telefonen til databasen har tatt imot. Én skriving om gangen per stein.
+let server={},vent={},lastet=false;const ko={};
+try{vent=JSON.parse(localStorage.bfko||"{}")||{}}catch{}
+const huskKo=()=>{try{localStorage.bfko=JSON.stringify(vent)}catch{}};
+const flett=()=>{felt={};for(const i of new Set([...Object.keys(server),...Object.keys(vent)]))felt[i]={...server[i],...vent[i]}};flett();
+// Hvert felt, hver linje og hvert bilde får tidspunkt, og slettede linjer og bilder huskes, så Claude-siden og feltappen kan flettes.
+function stemple(id,e){const f=felt[id]||{},naa=Date.now(),tider={...f.tider},ut={...e};let borte=liste(f.slettet);
+  for(const k in e){tider[k]=naa;if(k!=="linjer"&&k!=="bilder")continue;const gml=new Map(liste(f[k]).map(x=>[x.id,x])),uten=x=>JSON.stringify({...x,t:0});
+    ut[k]=liste(e[k]).map(x=>{const g=gml.get(x.id);return g&&uten(g)===uten(x)?x:{...x,t:naa}});const ny=new Set(ut[k].map(x=>x.id));borte=[...new Set([...borte,...[...gml.keys()].filter(i=>!ny.has(i))])]}
+  return{...ut,tider,...(borte.length?{slettet:borte}:{})}}
+function lagre(id,endring,ms=0){
+  endring=stemple(id,endring);
+  vent[id]={...vent[id],...endring};felt[id]={...server[id],...vent[id]};huskKo();melding("Lagrer …");
+  const q=ko[id]??={};clearTimeout(q.t);q.t=setTimeout(()=>send(id),ms);
+}
+async function send(id){
+  const q=ko[id]??={};if(q.gaar||!vent[id])return;
+  if(!db||!lastet)return melding(dbFeil?"Ikke lagret":"Venter på nett");
+  q.gaar=true;let ok=true;
+  while(vent[id]){
+    const sendt=vent[id],d=JSON.parse(JSON.stringify({...(/^[po]/.test(id)?{}:{status:"ubesokt",notat:""}),...server[id],...sendt}));let tid;
+    try{await Promise.race([db.doc("steiner/"+id).set(d),new Promise((_,nei)=>tid=setTimeout(nei,20000))])}catch{ok=false;break}finally{clearTimeout(tid)}
+    server[id]=d;
+    if(vent[id]){const rest=Object.fromEntries(Object.entries(vent[id]).filter(([k,v])=>v!==sendt[k]));if(Object.keys(rest).length)vent[id]=rest;else delete vent[id];huskKo()}
+  }
+  q.gaar=false;if(id===valgt)melding(ok?"Lagret":"Venter på nett");
+}
+const sendAlt=()=>{for(const i in vent)send(i)};addEventListener("online",sendAlt);setInterval(sendAlt,30000);let dbFeil=false;
+// Registrering på en ubesøkt stein bekrefter den.
+function registrer(id,endring,ms){if((felt[id]?.status||"ubesokt")==="ubesokt"&&Object.values(endring).some(v=>v&&v.length)){endring={...endring,status:"verifisert"};}lagre(id,endring,ms);if(valgt===id)statusKnapper();tegn()}
+// Slettede egne steiner og parkeringer blir et tomt merke, ellers ville de kommet tilbake ved neste «Hent».
+async function slettDok(id){const d={borte:Date.now()};clearTimeout(ko[id]?.t);await db.doc("steiner/"+id).set(d);delete vent[id];server[id]=d;huskKo();flett()}
+const slettFil=b=>{(b.fil||!/^f/.test(b.id)||F)&&assets?.delete(F?b.id:b.fil||b.id).catch(()=>{})};
+const melding=t=>{if($("lagret"))$("lagret").textContent=t};
+function lukk(){if(!valgt)return;valgt=null;omrAapen=null;$("ark").hidden=true;visGps();tegn()}
+const ark=new Image();ark.src="utsnitt3.png";
+function utsnitt(s){STEINER.length&&["c0","c1"].forEach((c,j)=>{const g=$(c)?.getContext("2d");if(g)g.drawImage(ark,(s.n-1)%8*160+j*80,Math.floor((s.n-1)/8)*80,80,80,0,0,80,80)})}
+let aapenLinje=null,feilet={};
+const knapper=(navn,valg,paa,attr)=>`<div class="grp"><span>${navn}</span><div class="valg" role="group" aria-label="${navn}">${valg.map(v=>`<button ${attr} data-v="${v}" aria-pressed="${paa(v)}">${v}</button>`).join("")}</div></div>`;
+const punkter=a=>liste(a).map(Number).filter(Number.isFinite);
+function strek(l,nr,b,{liten=false,svak=false}={}){const a=punkter(l.strek),w=b.w,h=b.h,m=Math.max(w,h),[,f,tf]=farge(l,nr-1);if(a.length<4)return"";let q="";for(let i=0;i+1<a.length;i+=2)q+=(a[i]*w).toFixed(1)+","+(a[i+1]*h).toFixed(1)+" ";
+  const k=m*(liten?.009:.003),R=m*.0155,x=Math.min(Math.max(a[0]*w,R),w-R),y=Math.min(Math.max(a[1]*h,R),h-R);
+  return `<g data-l="${esc(l.id)}" class="${svak?"svak":""}"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="${q}" stroke="#000" stroke-opacity=".45" stroke-width="${k*1.8}"/><polyline points="${q}" stroke="${f}" stroke-width="${k}"/></g>${liten?"":`<circle cx="${x}" cy="${y}" r="${R}" fill="${f}" stroke="#000" stroke-opacity=".45" stroke-width="${m*.0015}"/><text x="${x}" y="${y+R*.42}" font-size="${R*1.2}" font-weight="700" text-anchor="middle" fill="${tf}">${nr}</text>`}</g>`}
+const bildeUrl=b=>F?F.url(b.id):"/_blob/"+encodeURIComponent(b.fil||b.id);
+const maal=b=>({id:b.id,fil:b.fil,w:Number(b.w)||1200,h:Number(b.h)||900});
+function bildeSvg(id,b0,{kutt=false,tegner=null}={}){const b=maal(b0);return `<svg viewBox="0 0 ${b.w} ${b.h}" preserveAspectRatio="xMidYMid ${kutt?"slice":"meet"}" class="${tegner?"tegn":""}"><image href="${esc(bildeUrl(b))}" width="${b.w}" height="${b.h}"/>${linjer(id).map((l,i)=>l.bilde===b.id&&l.id!==tegner?strek(l,i+1,b,{liten:kutt,svak:!!tegner}):"").join("")}<g id="${tegner?"ny-strek":""}"></g></svg>`}
+function statusKnapper(){const s=st({id:valgt});for(const b of $("sv").children)b.setAttribute("aria-pressed",b.dataset.s===s);$("reg").hidden=s==="avvist"}
+function tegnReg(){const id=valgt,d=felt[id]||{};
+  $("felter").innerHTML=FELT.map(([k,n,fl,v])=>knapper(n,v,x=>fl?liste(d[k]).includes(x):d[k]===x,`data-felt="${k}"`)).join("")}
+const gaatt=l=>liste(l.gaatt),dag=d=>/^\d{4}-\d\d-\d\d$/.test(d)?d.split("-").reverse().map(Number).join("."):"";
+const folk=()=>[...new Set(Object.values(felt).flatMap(d=>liste(d.linjer).flatMap(gaatt)).map(g=>String(g.hvem||"").trim()).filter(Boolean))].sort();
+const iDag=()=>{const d=new Date(),z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())};
+function tegnLinjer(){const id=valgt,B=bilder(id);
+  $("linjer").innerHTML=linjer(id).map((l,i)=>{const aa=l.id===aapenLinje;return `<div class="lin" data-lin="${esc(l.id)}"><button data-a="linje" aria-expanded="${aa}"><i style="background:${farge(l,i)[1]};color:${farge(l,i)[2]}">${i+1}</i><b>${esc([l.grad,l.navn].filter(Boolean).join(" ")||"Linje "+(i+1))}</b><span>${esc([l.start,l.status].filter(Boolean).join(", "))}</span></button>${!aa&&gaatt(l).length?`<p>Gått av ${esc(gaatt(l).map(g=>[g.hvem||"ukjent",dag(g.dato)].filter(Boolean).join(" ")).join(", "))}</p>`:""}${aa?`<div>
+    <div class="grp"><span>Grad</span><select data-lf="grad" aria-label="Grad"><option value="">Ikke satt</option>${GRADER.map(g=>`<option${g===l.grad?" selected":""}>${g}</option>`).join("")}</select></div>
+    ${knapper("Start",START,x=>x===l.start,'data-lv="start"')}${knapper("Status",LSTATUS,x=>x===l.status,'data-lv="status"')}
+    <div class="grp"><span>Gått av</span>${gaatt(l).map(g=>`<div class="gatt" data-g="${esc(g.id)}"><input type="text" data-gf="hvem" list="folk" autocomplete="off" aria-label="Hvem gikk linja" placeholder="Navn" value="${esc(g.hvem)}"><input type="date" data-gf="dato" aria-label="Dato" value="${/^\d{4}-\d\d-\d\d$/.test(g.dato)?g.dato:""}"><button data-a="slettgatt" aria-label="Fjern ${esc(g.hvem||"person")}">✕</button></div>`).join("")}<button data-a="nygatt">Legg til person</button><datalist id="folk">${folk().map(n=>`<option value="${esc(n)}">`).join("")}</datalist></div>
+    <div class="grp"><span>Farge</span><div class="valg farger" role="group" aria-label="Farge">${FARGER.map(f=>`<button data-lv="farge" data-v="${f[0]}" aria-label="${f[0]}" aria-pressed="${f===farge(l,i)}"><span style="background:${f[1]}"></span></button>`).join("")}</div></div>
+    <div class="grp"><span>Navn</span><input type="text" data-lf="navn" aria-label="Navn på linja" value="${esc(l.navn)}"></div>
+    <div class="grp"><span>Kommentar</span><input type="text" data-lf="notat" aria-label="Kommentar til linja" value="${esc(l.notat)}"></div>
+    <div class="grp"><span>${B.length?"Trykk på et bilde for å tegne linja":"Legg til et bilde over for å tegne linja"}</span>${B.length?`<div class="bilder">${B.map((b,j)=>`<button data-a="tegn" data-b="${esc(b.id)}" aria-label="Tegn på bilde ${j+1}">${bildeSvg(id,b,{kutt:true})}</button>`).join("")}</div>`:""}</div>
+    <div class="rad" style="margin:0"><button data-a="ferdig">Ferdig</button><button data-a="slettlinje">Slett linje</button></div></div>`:""}</div>`}).join("")}
+function tegnBilder(){const id=valgt,f=feilet[id]?.length;
+  $("bilder").innerHTML=(bilder(id).length?`<div class="bilder">${bilder(id).map((b,i)=>`<button data-a="stor" data-b="${esc(b.id)}" aria-label="Åpne bilde ${i+1}">${bildeSvg(id,b,{kutt:true})}</button>`).join("")}</div>`:"")+(f?`<p>${f} ${f===1?"bilde":"bilder"} ble ikke lastet opp. Hold siden åpen til du har nett. <button data-a="igjen">Prøv igjen</button></p>`:"");$("filboks").hidden=!assets;$("ingenBilder").hidden=!!assets}
+function tegnPlass(){const s=alle().find(x=>x.id===valgt);if(!s)return;const pos=s.lat.toFixed(6)+","+s.lng.toFixed(6);
+  $("plass").innerHTML=`<div class="rad" style="margin:0"><button data-a="flytt">Flytt punkt</button>${s.fra?'<button data-a="tilbake">Tilbakestill plass</button>':""}</div>${s.fra?`<p class="lite" style="margin:8px 0 0">Flyttet ${Math.round(map.distance(s.fra,[s.lat,s.lng]))} m fra opprinnelig plass.</p>`:""}<a href="https://www.google.com/maps/search/?api=1&query=${pos}" target="_blank" rel="noopener">Åpne i Google Maps</a><p>${pos}</p>`}
+const mapsKjor=q=>`<a href="https://www.google.com/maps/dir/?api=1&destination=${q.lat.toFixed(6)},${q.lng.toFixed(6)}&travelmode=driving" target="_blank" rel="noopener">Kjør til parkeringen</a>`;
+const GANG=["Under 5 min","5–15 min","15–30 min","30–60 min","Over 1 time"],SKYURL="https://www.forsvarsbygg.no/eiendomsforvaltning/skyte-og-ovningsfelt/porsangmoen-halkavarre";
+const avst=(a,b)=>{const m=map.distance([a.lat,a.lng],[b.lat,b.lng]);return m<1000?Math.round(m/10)*10+" m":no(m/1000)+" km"};
+const retning=(a,b)=>["nord","nordøst","øst","sørøst","sør","sørvest","vest","nordvest"][Math.round(((Math.atan2((b.lng-a.lng)*Math.cos(a.lat*Math.PI/180),b.lat-a.lat)*180/Math.PI+360)%360)/45)%8];
+function tegnTur(){const v=!!felt[valgt]?.vil;$("vil").textContent=v?"På turlista":"Vil besøke";$("vil").setAttribute("aria-pressed",v);const z=sone(finn(valgt));
+  $("varsel").innerHTML=z?`<div class="varsel"><b>${z==="leir"?"Inne på Porsangmoen leir":"I skytefeltet"}</b><br>${z==="leir"?"Leiren har adgangsbegrensninger. Avklar med Forsvaret først.":"Ferdsel kan være livsfarlig under militær aktivitet. Sjekk skytevarselet før du går, og følg skiltene."}<br><a href="${SKYURL}" target="_blank" rel="noopener">Åpne skytevarselet</a><a href="tel:+4747465792">Ring 474 65 792</a></div>`:""}
+function tegnAdkomst(){const s=finn(valgt),d=felt[valgt]||{},P=parker().map(q=>[q,map.distance([q.lat,q.lng],[s.lat,s.lng])]).sort((a,b)=>a[1]-b[1]),v=P.find(([q])=>q.id===d.parkering)?.[0],vis=P.filter(([q],i)=>i<4||q===v);
+  $("adkomst").innerHTML=`<div class="grp"><span>Parkering</span><div class="valg">${vis.map(([q])=>`<button data-a="parkvalg" data-p="${esc(q.id)}" aria-pressed="${q===v}">${esc(q.navn)}</button>`).join("")}<button data-a="nypark">Ny parkering</button></div>${v?`<p class="lite" style="margin:6px 0 0">${avst(v,s)} mot ${retning(v,s)} i luftlinje.</p>${mapsKjor(v)}`:""}</div>${knapper("Gangtid",GANG,x=>x===d.gangtid,'data-a="gang"')}`}
+function oppdater(){if(/^[po]/.test(valgt))return;tegnSol();tegnTur();tegnAdkomst();if($("adk").value!==(felt[valgt]?.adkomst||""))$("adk").value=felt[valgt]?.adkomst||"";if($("navn").value!==(felt[valgt]?.navn||""))$("navn").value=felt[valgt]?.navn||"";statusKnapper();tegnReg();tegnLinjer();tegnBilder();tegnPlass();if($("notat").value!==(felt[valgt]?.notat||""))$("notat").value=felt[valgt]?.notat||""}
+// Sol: høyde og retning i grader (Astronomical Almanac, forenklet), flat horisont.
+const VEND=["N","NØ","Ø","SØ","S","SV","V","NV"],RAD=Math.PI/180;
+function solPos(t,lat,lng){const n=(t-946728e6)/864e5,g=(357.528+.9856003*n)*RAD,l=(280.46+.9856474*n+1.915*Math.sin(g)+.02*Math.sin(2*g))*RAD,e=(23.439-4e-7*n)*RAD,ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),d=Math.asin(Math.sin(e)*Math.sin(l)),H=((18.697374558+24.06570982441908*n)*15+lng)*RAD-ra,f=lat*RAD;
+  return[Math.asin(Math.sin(f)*Math.sin(d)+Math.cos(f)*Math.cos(d)*Math.cos(H))/RAD,(Math.atan2(-Math.cos(d)*Math.sin(H),Math.sin(d)*Math.cos(f)-Math.cos(d)*Math.sin(f)*Math.cos(H))/RAD+360)%360]}
+function solTider(s,dato,vegg){const [y,m,d]=dato.split("-").map(Number),a=+new Date(y,m-1,d),b=+new Date(y,m-1,d+1),ut=[];let fra=null;const kl=t=>{const q=new Date(t);return t===b?"24:00":String(q.getHours()).padStart(2,"0")+":"+String(q.getMinutes()).padStart(2,"0")};
+  for(let t=a;t<=b;t+=3e5){const [h,az]=solPos(t,s.lat,s.lng),paa=t<b&&h>-.833&&(vegg==null||Math.cos((az-vegg*45)*RAD)>0);if(paa&&fra===null)fra=t;if(!paa&&fra!==null){ut.push(fra===a&&t===b?"hele døgnet":kl(fra)+"–"+kl(t));fra=null}}return ut.join(" og ")}
+function solSvar(){const s=finn(valgt),dt=solDato||iDag(),v=VEND.filter(x=>liste(felt[valgt]?.vender).includes(x)),opp=solTider(s,dt);
+  $("solsvar").innerHTML=opp?`<p style="margin:0 0 4px">Sola er oppe ${opp}.</p>${v.length?v.map(x=>`<p style="margin:0 0 4px"><b>${x}:</b> ${solTider(s,dt,VEND.indexOf(x))||"ingen sol"}</p>`).join(""):'<p class="lite" style="margin:0">Velg retning for å se når veggen kan ha sol.</p>'}<p class="lite" style="margin:4px 0 0">Omtrentlig. Åser og skog er ikke regnet med.</p>`:'<p style="margin:0">Mørketid. Sola kommer ikke over horisonten denne dagen.</p>'}
+const yr=s=>`<a href="https://www.yr.no/nb/v%C3%A6rvarsel/daglig-tabell/${s.lat.toFixed(3)},${s.lng.toFixed(3)}" target="_blank" rel="noopener">Åpne værvarselet på Yr</a>`;
+function tegnSol(){const s=finn(valgt);$("sol").innerHTML=knapper("Veggen vender mot, flere valg",VEND,x=>liste(felt[valgt]?.vender).includes(x),'data-a="vender"')+`<div class="grp"><span>Dato</span><input type="date" id="solDato" aria-label="Dato for soltider" value="${solDato||iDag()}"></div><div id="solsvar" aria-live="polite"></div>${yr(s)}`;solSvar();$("solDato").onchange=e=>{solDato=/^\d{4}-\d\d-\d\d$/.test(e.target.value)?e.target.value:"";solSvar()}}
+
+// Områder: kjeder av steiner med høyst 300 m til neste. Navnet lagres med steinene det gjaldt, og følger området med flest av dem.
+const SENTRUM={lat:69.839,lng:25.075};
+function omraader(){const L=alle().filter(s=>st(s)!=="avvist"&&(s.sikker||p.tre||st(s)==="verifisert"||felt[s.id]?.vil)),rest=new Set(L),ut=[];
+  for(const a of L){if(!rest.delete(a))continue;const c=[a];for(let i=0;i<c.length;i++)for(const b of rest)if(map.distance([c[i].lat,c[i].lng],[b.lat,b.lng])<=300){rest.delete(b);c.push(b)}if(c.length>1||st(a)==="verifisert")ut.push({s:c,lat:c.reduce((x,q)=>x+q.lat,0)/c.length,lng:c.reduce((x,q)=>x+q.lng,0)/c.length})}
+  ut.sort((a,b)=>a.lat-b.lat).forEach((o,i)=>o.nr=i+1);
+  const par=[];for(const [id,d] of Object.entries(felt))if(id[0]==="o"&&d.type==="omraade")for(const o of ut){const n=o.s.filter(s=>liste(d.steiner).includes(s.id)).length;if(n)par.push([n,id,o])}
+  const brukt=new Set();for(const [,id,o] of par.sort((a,b)=>b[0]-a[0]||(a[1]<b[1]?-1:1)))if(!o.id&&!brukt.has(id)){o.id=id;brukt.add(id)}
+  for(const o of ut){o.navn=String(felt[o.id]?.navn||"").trim()||"Område "+o.nr;o.linjer=o.s.reduce((n,s)=>n+linjer(s.id).length,0);o.kval=Math.max(-1,...o.s.map(s=>FELT[0][3].indexOf(felt[s.id]?.kvalitet)));o.nye=o.s.filter(s=>st(s)==="ubesokt").length;o.sky=o.s.filter(s=>sone(s)).length}
+  ut.alene=L.length-ut.reduce((n,o)=>n+o.s.length,0);return ut.sort((a,b)=>b.linjer-a.linjer||b.kval-a.kval||b.s.length-a.s.length)}
+const omrTekst=o=>`${o.s.length} ${o.s.length===1?"stein":"steiner"}, ${o.nye} ubesøkt, ${o.linjer} ${o.linjer===1?"linje":"linjer"}${o.kval>=0?", beste kvalitet: "+FELT[0][3][o.kval].toLowerCase():""}`,omrSted=o=>`${avst(SENTRUM,o)} mot ${retning(SENTRUM,o)} fra Skoganvarre${o.sky?o.sky===o.s.length?". I skytefeltet":`. ${o.sky} av ${o.s.length} i skytefeltet`:""}`;
+function tegnOmr(){const O=omraader();$("omrT").textContent=`${O.length} områder. ${O.alene} steiner som ikke er bekreftet, ligger alene og er ikke med.`;$("omrader").innerHTML=O.map(o=>`<li><button data-o="${esc(o.s[0].id)}"><span class="st">${o.s.length}</span><span><b>${esc(o.navn)}</b><small style="display:block;color:var(--ink)">${omrTekst(o)}</small><small>${omrSted(o)}</small></span></button></li>`).join("")}
+$("visning").onclick=e=>{const w=e.target.dataset.w;if(w){p.w=w;huskP();tegn()}};
+$("omrader").onclick=e=>{const b=e.target.closest("button"),o=b&&omraader().find(o=>o.s.some(s=>s.id===b.dataset.o));if(o){fane("kart");aapneO(o)}};
+function aapneO(o){const id=o.id||"o"+Date.now(),ids=o.s.map(s=>s.id);valgt=id;omrAapen=ids;const A=$("ark");
+  A.innerHTML=`<header><input type="text" id="navn" aria-label="Navn på området" placeholder="Område ${o.nr}: gi det et navn" maxlength="60" autocomplete="off" enterkeyhint="done" value="${esc(felt[o.id]?.navn)}"><div id="lagret" role="status"></div><button id="x">Lukk</button></header>
+  <p style="margin:0">${omrTekst(o)}.</p><p class="lite">${omrSted(o)}.</p>
+  ${o.sky?`<div class="varsel">Ferdsel i skytefeltet kan være livsfarlig under militær aktivitet. Sjekk skytevarselet før du går, og følg skiltene.<br><a href="${SKYURL}" target="_blank" rel="noopener">Åpne skytevarselet</a><a href="tel:+4747465792">Ring 474 65 792</a></div>`:""}
+  <div class="rad" style="margin:0"><button id="gpxO">GPX av området</button></div><p class="lite" id="gpxOM" role="status" style="margin:4px 0 0"></p>${yr(o)}
+  <ul class="rader" id="omrS">${o.s.map(s=>`<li><button data-id="${esc(s.id)}"><span class="st ${s.ngu?"ngu":""} ${st(s)}">${kortH(s)?esc(kortH(s))+" m":s.h?no(s.h)+" m":s.ngu?(s.stor?"Stor":"Liten"):"egen"}</span><span><b>${esc(navn(s))}</b><small>${esc([STATUS[st(s)],sammendrag(s.id)].filter(Boolean).join(". "))}</small></span></button></li>`).join("")}</ul>`;
+  A.classList.add("lav");A.hidden=false;A.scrollTop=0;$("x").onclick=lukk;tegn();
+  map.fitBounds(L.latLngBounds(o.s.map(s=>[s.lat,s.lng])),{paddingTopLeft:[40,document.querySelector(".lag").offsetHeight+40],paddingBottomRight:[40,Math.max(40,A.offsetHeight-document.querySelector("nav").offsetHeight+30)],maxZoom:17,animate:false});
+  $("navn").oninput=e=>lagre(id,{type:"omraade",navn:e.target.value,steiner:ids},700);$("navn").onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
+  $("omrS").onclick=e=>{const b=e.target.closest("button");if(b){const s=finn(b.dataset.id);map.setView([s.lat,s.lng],17,{animate:false});aapne(s.id)}};
+  $("gpxO").onclick=()=>lagreGpx(o.s,String(felt[id]?.navn||"").trim()||o.navn,"gpxOM")}
+
+// GPX-fil. Lagring av .gpx direkte støttes ikke her, så filen pakkes i en zip.
+const xml=s=>esc(String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,""));
+function gpx(L,tittel){const P=new Set(L.map(s=>felt[s.id]?.parkering)),w=(q,n,d,t)=>`<wpt lat="${q.lat.toFixed(6)}" lon="${q.lng.toFixed(6)}"><name>${xml(n)}</name><desc>${xml(d)}</desc><type>${t}</type></wpt>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Buldrefinner Skoganvarre" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${xml(tittel)}</name><time>${new Date().toISOString().slice(0,19)}Z</time></metadata>\n`+[...L.map(s=>{const d=felt[s.id]||{},z=sone(s),v=liste(d.vender);return w(s,navn(s)+(z?z==="leir"?" (militær leir)":" (skytefelt)":""),[z&&(z==="leir"?"Inne på Porsangmoen leir, avklar med Forsvaret først":"I skytefeltet, sjekk skytevarselet"),egetNavn(s)&&kilde(s),STATUS[st(s)]+(s.sikker?"":", mulig treff"),sammendrag(s.id)||s.h&&"Målt høyde "+no(s.h)+" m",v.length&&"Vender mot "+v.join(", "),d.gangtid&&"Gangtid "+d.gangtid.toLowerCase(),d.adkomst,d.notat].filter(Boolean).join(". "),"Buldrestein")}),...parker().filter(q=>P.has(q.id)).map(q=>w(q,"P "+q.navn,"Parkering","Parkering"))].join("\n")+"\n</gpx>\n"}
+function zip(navn,tekst){const e=new TextEncoder(),n=e.encode(navn),d=e.encode(tekst),t=new Date();let c=-1;for(const b of d){c^=b;for(let k=0;k<8;k++)c=c>>>1^(c&1?0xedb88320:0)}c=~c>>>0;
+  const u=(v,k)=>Array.from({length:k},(_,i)=>v/2**(8*i)&255),felles=[...u(20,2),...u(0x800,2),...u(0,2),...u(t.getHours()<<11|t.getMinutes()<<5|t.getSeconds()>>1,2),...u(t.getFullYear()-1980<<9|t.getMonth()+1<<5|t.getDate(),2),...u(c,4),...u(d.length,4),...u(d.length,4),...u(n.length,2),...u(0,2)];
+  const h=[...u(0x04034b50,4),...felles,...n],s=[...u(0x02014b50,4),...u(20,2),...felles,...u(0,2),...u(0,2),...u(0,2),...u(0,4),...u(0,4),...n];
+  return new Blob([new Uint8Array(h),d,new Uint8Array([...s,...u(0x06054b50,4),...u(0,4),...u(1,2),...u(1,2),...u(s.length,4),...u(h.length+d.length,4),...u(0,2)])])}
+async function lagreGpx(L,tittel,m){const si=x=>{if($(m))$(m).textContent=x};if(!L.length)return si("Ingen steiner å ta med.");if(!dl)return si(dl===null?"Filer kan ikke lagres i denne visningen.":"Ikke klar ennå. Prøv igjen om litt.");
+  const f="buldrefinner-"+(tittel.toLowerCase().replace(/æ/g,"ae").replace(/ø/g,"o").replace(/å/g,"a").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"steiner");
+  try{await dl.save({filename:f+".gpx",data:gpx(L,tittel)});si(`${L.length} ${L.length===1?"stein":"steiner"} lagt i ${f}.gpx.`)}
+  catch(e){si(e?.code==="declined"?"":e?.code==="trykk"?"Trykk en gang til for å sende filen.":e?.code==="host_unavailable"?"Appen kan ikke lagre filer her. Åpne siden i en nettleser.":e?.code==="rate_limited"?"Vent litt og prøv igjen.":"Filen ble ikke lagret. Prøv igjen.")}}
+$("gpxL").onclick=()=>lagreGpx(vis(),"steiner","gpxM");
+$("gpxT").onclick=()=>{const l=alle().filter(s=>felt[s.id]?.vil);l.length?lagreGpx(l,"turliste","gpxM"):$("gpxM").textContent="Turlista er tom. Åpne en stein og trykk «Vil besøke»."};
+
+// Hent og send: én JSON-fil med alt som er registrert, og bildene.
+const tom=v=>v==null||v===""||v==="ubesokt"||v===false||Array.isArray(v)&&!v.length;
+function slaaSammen(a,b){a=a||{};b=b||{};if(a.borte||b.borte)return{borte:Math.max(a.borte||0,b.borte||0)};const ta=a.tider||{},tb=b.tider||{},ut={},tider={...ta},vekk=new Set([...liste(a.slettet),...liste(b.slettet)]);
+  for(const k in tb)tider[k]=Math.max(ta[k]||0,tb[k]||0);
+  for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(["tider","slettet","linjer","bilder"].includes(k))continue;const x=ta[k]||0,y=tb[k]||0;ut[k]=!(k in b)?a[k]:!(k in a)?b[k]:y>x?b[k]:x>y?a[k]:tom(a[k])?b[k]:a[k]}
+  for(const k of["linjer","bilder"])if(k in a||k in b){const m=new Map();for(const x of[...liste(a[k]),...liste(b[k])]){const g=m.get(x.id);m.set(x.id,g?{...((x.t||0)>(g.t||0)?x:g),...(g.fil||x.fil?{fil:g.fil||x.fil}:{})}:x)}ut[k]=[...m.values()].filter(x=>!vekk.has(x.id))}
+  if(Object.keys(tider).length)ut.tider=tider;if(vekk.size)ut.slettet=[...vekk];return ut}
+const likt=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
+const tilData=b=>new Promise((ok,nei)=>{const l=new FileReader();l.onload=()=>ok(l.result);l.onerror=nei;l.readAsDataURL(b)});
+let klarFil=null;
+async function sendData(){const si=x=>$("flyttM").textContent=x;if(!lastet)return si("Vent til alt er lastet inn, og prøv igjen.");if(!dl)return si(dl===null?"Filer kan ikke lagres i denne visningen.":"Ikke klar ennå. Prøv igjen om litt.");
+  try{const sj=likt(felt);if(!klarFil||klarFil.sj!==sj){si("Lager filen …");const B={};let mangler=0;for(const id in felt)for(const b of bilder(id))try{const s=F?await F.hent(b.id):await fetch(bildeUrl(b)).then(s=>{if(!s.ok)throw 0;return s.blob()});B[b.id]=await tilData(s)}catch{mangler++}
+      klarFil={sj,mangler,n:Object.keys(B).length,data:JSON.stringify({format:"buldrefinner",versjon:1,laget:new Date().toISOString(),steiner:felt,bilder:B})}}
+    await dl.save({filename:F?"buldrefinner-fra-felt.json":"buldrefinner-til-felt.json",data:klarFil.data});
+    si(`Filen er laget, med ${klarFil.n} ${klarFil.n===1?"bilde":"bilder"}. ${F?"Velg «Hent fra feltappen» i Buldrefinner i Claude.":"Velg «Hent fra Claude» i feltappen."}${klarFil.mangler?` ${klarFil.mangler} bilder kunne ikke tas med.`:""}`);klarFil=null}
+  catch(e){si(e?.code==="declined"?"Ikke sendt.":e?.code==="trykk"?"Filen er klar. Trykk en gang til for å sende den.":"Filen ble ikke lagret. Prøv igjen.")}}
+async function hentData(fil){const si=x=>$("flyttM").textContent=x;if(!fil)return;if(!lastet||!db)return si("Vent til alt er lastet inn, og prøv igjen.");let d;
+  try{d=JSON.parse(await fil.text())}catch{return si("Filen kunne ikke leses.")}
+  if(d?.format!=="buldrefinner"||typeof d.steiner!=="object"||!d.steiner)return si("Dette er ikke en fil fra Buldrefinner.");if(d.versjon!==1)return si("Filen er laget av en nyere versjon.");
+  si("Henter …");let n=0,nb=0,feil=0;
+  for(const [id,inn] of Object.entries(d.steiner)){if(!/^[snepo][\w]{1,40}$/.test(id)||!inn||typeof inn!=="object")continue;const mine=felt[id],ny=slaaSammen(mine,inn);
+    for(const b of liste(ny.bilder)){const raa=d.bilder?.[b.id];if(F?F.har(b.id):b.fil||!/^f/.test(b.id))continue;if(typeof raa!=="string"||!/^data:image\/(jpeg|png|webp);base64,/.test(raa)){feil++;continue}
+      try{const s=atob(raa.slice(raa.indexOf(",")+1)),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const blob=new Blob([u],{type:raa.slice(5,raa.indexOf(";"))});if(F)await F.legg(b.id,blob);else b.fil=(await assets.upload(blob)).id;nb++}catch{feil++}}
+    const vekk=new Set(liste(ny.slettet));for(const b of bilder(id))if(ny.borte||vekk.has(b.id))slettFil(b);
+    if(likt(mine||{})===likt(ny))continue;n++;
+    if(ny.borte){try{clearTimeout(ko[id]?.t);await db.doc("steiner/"+id).set(ny);delete vent[id];server[id]=ny;huskKo();flett()}catch{feil++}}
+    else{vent[id]={...vent[id],...ny};felt[id]={...server[id],...vent[id]};huskKo();send(id)}}
+  tegn();si(n||nb?`Hentet. ${n} ${n===1?"punkt":"punkter"} oppdatert, ${nb} ${nb===1?"nytt bilde":"nye bilder"}.${feil?` ${feil} ting gikk ikke. Prøv å hente samme fil igjen.`:""}`:feil?`${feil} bilder mangler. Prøv å hente filen igjen.`:"Alt i filen var her fra før.")}
+$("sendB").onclick=sendData;$("hentB").onchange=e=>{const f=e.target.files[0];e.target.value="";hentData(f)};
+
+let hoppet="",sett=new Set();
+function nesteStein(){const a=finn(valgt),fra=navn(a);sett.add(a.id);const ok=s=>s.id!==a.id&&st(s)==="ubesokt"&&(s.sikker||p.tre||felt[s.id]?.vil)&&passer(s);let k=alle().filter(s=>ok(s)&&!sett.has(s.id));if(!k.length){sett=new Set([a.id]);k=alle().filter(ok)}
+  if(!k.length)return melding("Ingen flere");const b=k.map(s=>[s,map.distance([a.lat,a.lng],[s.lat,s.lng])]).sort((x,y)=>x[1]-y[1])[0][0];hoppet=esc(`${avst(a,b)} mot ${retning(a,b)} fra ${fra}`);aapne(b.id);hoppet=""}
+function aapneP(id){const s=finn(id);if(!s)return;valgt=id;const bruk=alle().filter(x=>felt[x.id]?.parkering===id);
+  $("ark").innerHTML=`<header><input type="text" id="navn" aria-label="Navn på parkeringen" placeholder="Navn på parkeringen" maxlength="40" autocomplete="off" enterkeyhint="done" value="${esc(felt[id]?.navn)}"><div id="lagret" role="status"></div><button id="x">Lukk</button></header>
+  <p class="lite">Parkering${bruk.length?" for "+esc(bruk.map(navn).join(", ")):""}</p>
+  ${mapsKjor(s)}<div class="rad"><button data-a="flytt">Flytt punkt</button><button id="slett">Slett parkering</button></div>`;
+  $("ark").hidden=false;$("ark").scrollTop=0;$("x").onclick=lukk;tegn();map.panTo([s.lat,s.lng],{animate:false});
+  $("navn").oninput=e=>lagre(id,{navn:e.target.value},700);$("navn").onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
+  let sikker=false;$("slett").onclick=async e=>{if(!sikker){sikker=true;e.target.textContent="Trykk igjen for å slette";return}try{await slettDok(id);for(const x of bruk)lagre(x.id,{parkering:""});lukk();tegn()}catch{melding("Ikke slettet. Sjekk nettet.")}}}
+function aapne(id){
+  omrAapen=null;$("ark").classList.remove("lav");  if(id[0]==="p")return aapneP(id);const s=alle().find(x=>x.id===id);if(!s)return;valgt=id;aapenLinje=null;const d=felt[id]||{};
+  $("ark").innerHTML=`<header><input type="text" id="navn" aria-label="Navn på steinen" placeholder="Gi steinen et navn" maxlength="60" autocomplete="off" enterkeyhint="done" value="${esc(d.navn)}"><div id="lagret" role="status"></div><button id="x">Lukk</button></header>
+  <p class="lite">Kilde: ${kilde(s)}${hoppet?". "+hoppet:""}</p>
+  <p id="gps" role="status"></p><div id="varsel"></div>
+  <div class="rad"><button data-a="vil" id="vil"></button><button data-a="neste">Nærmeste ubesøkte</button></div>
+  ${s.egen?"":(s.ngu?`<p>${s.stor?"<b>Stor blokk</b>, over ca. 10 m³":"<b>Blokk</b>, under ca. 10 m³"}, kartlagt av NGU. ${no(s.km)} km fra Skoganvarre. Merket ligger i midten av bildene.</p>`:`<div class="tall"><div><b>${no(s.h)} m</b>målt høyde</div><div><b>${s.a} m²</b>flate</div><div><b>${s.l}°</b>landing</div></div>`)+`
+  <div class="par"><figure><canvas id="c0" width="80" height="80"></canvas><figcaption>Med trær, 40 × 40 m</figcaption></figure><figure><canvas id="c1" width="80" height="80"></canvas><figcaption>Bakken uten trær</figcaption></figure></div>
+  <p>${s.ngu?"Posisjonen er oppgitt med ca. 4 m nøyaktighet. Let litt rundt punktet.":s.sikker?"Tydelig blokkform i bakken.":"Mulig stein, men kan like gjerne være en knaus."}</p>`}
+  <div class="rad" id="sv">${Object.entries(STATUS).map(([k,n])=>`<button data-s="${k}">${n}</button>`).join("")}</div>
+  <h3>Bilder</h3><div id="bilder"></div><div class="rad" id="filboks" style="margin:0"><label class="fil">Ta bilde<input type="file" id="kamera" accept="image/*" capture="environment"></label><label class="fil">Velg bilder<input type="file" id="fil" accept="image/*" multiple></label></div><p class="lite" id="ingenBilder">Bilder kan ikke lagres akkurat nå.</p>
+  <div id="reg"><h3>Registrer</h3><div id="felter"></div><h3>Linjer</h3><div id="linjer"></div><button data-a="nylinje">Legg til linje</button></div>
+  <h3>Notat</h3><textarea id="notat" aria-label="Notat" placeholder="Sikring, forhold, annet">${esc(d.notat)}</textarea>
+  <h3>Sol og vær</h3><div id="sol"></div>
+  <h3>Adkomst</h3><div id="adkomst"></div><div class="grp"><span>Beskrivelse</span><input type="text" id="adk" aria-label="Beskrivelse av adkomst" placeholder="Sti, landemerker, bekk som må krysses" value="${esc(d.adkomst)}"></div>
+  <h3>Plass</h3><div id="plass"></div>${s.egen?'<button id="slett">Slett egen stein</button>':""}`;
+  $("ark").hidden=false;$("ark").scrollTop=0;if(!s.egen)ark.complete?utsnitt(s):ark.addEventListener("load",()=>valgt===id&&utsnitt(s),{once:true});
+  $("x").onclick=lukk;oppdater();visGps();if(vent[id])melding("Venter på nett");tegn();
+  map.panTo(map.unproject(map.project([s.lat,s.lng]).add([0,map.getSize().y*.32])),{animate:false});
+  $("navn").oninput=e=>{lagre(id,{navn:e.target.value},700);tegn()};$("navn").onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
+  $("notat").oninput=e=>lagre(id,{notat:e.target.value},700);$("adk").oninput=e=>lagre(id,{adkomst:e.target.value},700);
+  $("fil").onchange=$("kamera").onchange=e=>{const f=[...e.target.files];e.target.value="";lastOpp(id,f)};
+  if(s.egen){let sikker=false;$("slett").onclick=async e=>{if(!sikker){sikker=true;e.target.textContent="Trykk igjen for å slette";return}const B=bilder(id);try{await slettDok(id);lukk();tegn();for(const b of B)slettFil(b)}catch{melding("Ikke slettet. Sjekk nettet.")}}}
+}
+const endreLinje=(id,lid,e,ms)=>registrer(id,{linjer:linjer(id).map(l=>l.id===lid?{...l,...e}:l)},ms);
+$("ark").addEventListener("click",e=>{
+  const b=e.target.closest("button"),id=valgt;if(!b||!id)return;const D=b.dataset,lid=b.closest("[data-lin]")?.dataset.lin;
+  if(D.s){lagre(id,{status:D.s});statusKnapper();tegn()}
+  else if(D.felt){const fl=FELT.find(f=>f[0]===D.felt)[2],n=felt[id]?.[D.felt],v=D.v;registrer(id,{[D.felt]:fl?(liste(n).includes(v)?liste(n).filter(x=>x!==v):[...liste(n),v]):n===v?"":v});
+    for(const k of b.parentNode.children){const c=felt[id][D.felt];k.setAttribute("aria-pressed",fl?c.includes(k.dataset.v):c===k.dataset.v)}}
+  else if(D.lv){const l=linjer(id).find(x=>x.id===lid);endreLinje(id,lid,{[D.lv]:D.lv!=="farge"&&l[D.lv]===D.v?"":D.v});tegnLinjer();if(D.lv==="farge")tegnBilder()}
+  else if(D.a==="nylinje"){aapenLinje="l"+Date.now();const brukt=linjer(id).map((l,i)=>farge(l,i)[0]);registrer(id,{linjer:[...linjer(id),{id:aapenLinje,farge:(FARGER.find(f=>!brukt.includes(f[0]))||FARGER[brukt.length%FARGER.length])[0],grad:"",navn:"",start:"",status:"Sett",notat:""}]});tegnLinjer();$("linjer").lastChild.scrollIntoView({block:"center"})}
+  else if(D.a==="linje"){aapenLinje=aapenLinje===lid?null:lid;tegnLinjer()}
+  else if(D.a==="nygatt"){const l=linjer(id).find(x=>x.id===lid);endreLinje(id,lid,{status:"Gått",gaatt:[...gaatt(l),{id:"g"+Date.now(),hvem:"",dato:iDag()}]});tegnLinjer();[...$("linjer").querySelectorAll("[data-gf=hvem]")].pop()?.focus()}
+  else if(D.a==="slettgatt"){const l=linjer(id).find(x=>x.id===lid),gid=b.closest("[data-g]").dataset.g;endreLinje(id,lid,{gaatt:gaatt(l).filter(g=>g.id!==gid)});tegnLinjer()}
+  else if(D.a==="ferdig"){aapenLinje=null;tegnLinjer()}
+  else if(D.a==="slettlinje"){if(!D.sikker){D.sikker=1;b.textContent="Trykk igjen for å slette";return}lagre(id,{linjer:linjer(id).filter(l=>l.id!==lid)});aapenLinje=null;tegnLinjer();tegnBilder();tegn()}
+  else if(D.a==="stor")visBilde(id,D.b);
+  else if(D.a==="tegn")tegnPaa(id,lid,D.b);
+  else if(D.a==="igjen"){const f=feilet[id]||[];delete feilet[id];lastOpp(id,f)}
+  else if(D.a==="vil"){lagre(id,{vil:!felt[id]?.vil});tegnTur();tegn()}
+  else if(D.a==="neste")nesteStein();
+  else if(D.a==="vender"){const n=liste(felt[id]?.vender);registrer(id,{vender:n.includes(D.v)?n.filter(x=>x!==D.v):VEND.filter(x=>x===D.v||n.includes(x))});tegnSol()}
+  else if(D.a==="parkvalg"){lagre(id,{parkering:felt[id]?.parkering===D.p?"":D.p});tegnAdkomst()}
+  else if(D.a==="gang"){lagre(id,{gangtid:felt[id]?.gangtid===D.v?"":D.v});tegnAdkomst()}
+  else if(D.a==="nypark")flyttStart(id,true);
+  else if(D.a==="flytt")flyttStart(id);
+  else if(D.a==="tilbake"){lagre(id,{flytt:null});tegnPlass();tegn()}
+});
+$("ark").addEventListener("input",e=>{const gf=e.target.dataset.gf;if(gf){const lid=e.target.closest("[data-lin]").dataset.lin,gid=e.target.closest("[data-g]").dataset.g;return endreLinje(valgt,lid,{gaatt:gaatt(linjer(valgt).find(l=>l.id===lid)).map(g=>g.id===gid?{...g,[gf]:e.target.value}:g)},700)}
+  const k=e.target.dataset.lf,r=e.target.closest("[data-lin]");if(!k||!r)return;const lid=r.dataset.lin;endreLinje(valgt,lid,{[k]:e.target.value},k==="grad"?0:700);
+  const i=linjer(valgt).findIndex(l=>l.id===lid),l=linjer(valgt)[i];r.querySelector("b").textContent=[l.grad,l.navn].filter(Boolean).join(" ")||"Linje "+(i+1);if(k==="grad")tegnBilder()});
+
+// Bilder: forminskes til høyst 1600 px før opplasting.
+async function forminsk(fil){const u=URL.createObjectURL(fil);try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.82));if(!blob)throw 0;return{blob,w:c.width,h:c.height}}finally{URL.revokeObjectURL(u)}}
+async function lastOpp(id,filer){
+  let ulest=0,n=0;const si=t=>{if(valgt===id)melding(t)};
+  for(const f of filer){n++;si(`Laster opp ${n} av ${filer.length} …`);let b=f;
+    if(!f.blob)try{b=await forminsk(f)}catch{ulest++;continue}
+    try{const a=await assets.upload(b.blob);registrer(id,{bilder:[...bilder(id),{id:a.id,w:b.w,h:b.h}]})}catch{(feilet[id]??=[]).push(b)}
+    if(valgt===id){tegnBilder();if(aapenLinje&&!$("linjer").contains(document.activeElement))tegnLinjer()}}
+  if(ulest)si(ulest===1?"Ett bilde kunne ikke leses":ulest+" bilder kunne ikke leses");else if(feilet[id]?.length)si("Opplasting feilet");
+}
+const lukkStor=()=>{$("stor").hidden=true;$("stor").innerHTML=""};
+const skjult=new Set();
+function visBilde(id,bid){const b=bilder(id).find(x=>x.id===bid);if(!b)return;const L=linjer(id).map((l,i)=>[l,i]).filter(([l])=>l.bilde===bid&&punkter(l.strek).length>=4);
+  $("stor").innerHTML=`${bildeSvg(id,b)}${L.length?`<div class="sl" id="slag"><button id="alleL"></button>${L.map(([l,i])=>`<button data-l="${esc(l.id)}"><i style="background:${farge(l,i)[1]}"></i>${i+1}${l.grad?" · "+esc(l.grad):""}</button>`).join("")}</div><label id="opL">Gjennomsiktig<input type="range" id="op" min="10" max="100" step="5" value="${Math.round(p.op*100)}" aria-label="Hvor tydelige linjene er">Tydelig</label>`:""}<div><button id="slettB">Slett bilde</button><button id="lukkB">Lukk</button></div>`;$("stor").hidden=false;$("lukkB").focus();$("lukkB").onclick=lukkStor;
+  if(L.length){const vis=()=>{for(const g of $("stor").querySelectorAll("g[data-l]"))g.style.display=skjult.has(g.dataset.l)?"none":"";for(const k of $("slag").querySelectorAll("[data-l]"))k.setAttribute("aria-pressed",!skjult.has(k.dataset.l));$("alleL").textContent=L.every(([l])=>skjult.has(l.id))?"Vis alle":"Skjul alle"};vis();$("stor").style.setProperty("--op",p.op);
+    $("slag").onclick=e=>{const k=e.target.closest("button");if(!k)return;if(k.id==="alleL"){const paa=L.every(([l])=>skjult.has(l.id));for(const [l] of L)paa?skjult.delete(l.id):skjult.add(l.id)}else skjult.has(k.dataset.l)?skjult.delete(k.dataset.l):skjult.add(k.dataset.l);vis()};
+    $("op").oninput=e=>{p.op=e.target.value/100;$("stor").style.setProperty("--op",p.op)};$("op").onchange=huskP}
+  $("slettB").onclick=e=>{if(!e.target.dataset.ja){e.target.dataset.ja=1;e.target.textContent="Trykk igjen for å slette";return}
+    lagre(id,{bilder:bilder(id).filter(x=>x.id!==bid),linjer:linjer(id).map(l=>l.bilde===bid?{...l,bilde:"",strek:[]}:l)});slettFil(b);lukkStor();tegnBilder();tegnLinjer();tegn()}}
+function tegnPaa(id,lid,bid){const b0=bilder(id).find(x=>x.id===bid),nr=linjer(id).findIndex(l=>l.id===lid)+1,l=linjer(id)[nr-1];if(!b0||!l)return;const b=maal(b0);let a=l.bilde===bid?punkter(l.strek):[],drar=false;
+  $("stor").innerHTML=`<p>Dra fingeren fra start til topp.</p>${bildeSvg(id,b0,{tegner:lid})}<div><button id="tAvbryt">Avbryt</button><button id="tTom">Tøm</button><button id="tLagre" class="hoved">Lagre linje</button></div>`;$("stor").hidden=false;
+  const svg=$("stor").querySelector("svg"),vis=()=>{$("ny-strek").innerHTML=strek({...l,strek:a},nr,b);$("tTom").disabled=!a.length};vis();
+  const pkt=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),r=v=>Math.round(Math.min(1,Math.max(0,v))*1e4)/1e4;return[r(q.x/b.w),r(q.y/b.h)]};
+  svg.onpointerdown=e=>{if(!e.isPrimary)return;e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch{}drar=true;a=pkt(e);vis()};
+  svg.onpointermove=e=>{if(!drar||!e.isPrimary)return;const q=pkt(e),n=a.length;if(Math.hypot((q[0]-a[n-2])*b.w,(q[1]-a[n-1])*b.h)>Math.max(b.w,b.h)*.008&&n<600){a.push(...q);vis()}};
+  svg.onpointerup=svg.onpointercancel=()=>{drar=false};
+  $("tTom").onclick=()=>{a=[];vis()};$("tAvbryt").onclick=lukkStor;
+  $("tLagre").onclick=()=>{const har=a.length>=4;endreLinje(id,lid,{bilde:har?bid:"",strek:har?a:[]});lukkStor();tegnLinjer();tegnBilder()}}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("stor").hidden)lukkStor()});
+
+// Flytting: kartet dras under et fast sikte.
+function flyttStart(id,ny=false){const s=finn(id);flytter=id;nyPark=ny;$("flyttJa").textContent=ny?"Lagre parkering":"Lagre plass";$("ark").hidden=true;document.body.classList.add("flytter");$("sikte").toggleAttribute("hidden",false);$("flyttbar").hidden=false;hint(ny?"Dra kartet til siktet står på parkeringen.":s.park?"Dra kartet til siktet står riktig.":"Dra kartet til siktet står på steinen.");tegn();map.setView([s.lat,s.lng],ny?15:Math.max(17,map.getZoom()),{animate:false})}
+function flyttSlutt(){const id=flytter;flytter=null;document.body.classList.remove("flytter");$("sikte").toggleAttribute("hidden",true);$("flyttbar").hidden=true;hint();if(id)aapne(id)}
+$("flyttNei").onclick=()=>flyttSlutt();
+$("flyttJa").onclick=()=>{const c=map.getCenter(),id=flytter,q={lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6)};
+  if(nyPark){const pid="p"+Date.now();lagre(pid,{type:"parkering",navn:"Parkering "+(parker().length+1),...q});lagre(id,{parkering:pid});flyttSlutt();$("adkomst").scrollIntoView({block:"center"})}else{lagre(id,{flytt:q});flyttSlutt()}};
+let plass=false;const hint=t=>{$("hint").textContent=t||"";$("hint").hidden=!t};
+$("ny").onclick=()=>{plass=!plass;$("ny").setAttribute("aria-pressed",plass);hint(plass?"Trykk på kartet der steinen ligger.":"")};
+map.on("click",e=>{if(flytter)return;if(!plass)return lukk();plass=false;$("ny").setAttribute("aria-pressed",false);hint();const id="e"+Date.now();lagre(id,{lat:+e.latlng.lat.toFixed(6),lng:+e.latlng.lng.toFixed(6)});nullstill();aapne(id)});
+
+// Posisjon
+const gpsLag=L.layerGroup().addTo(map);let vakt=null,folg=false,vilHa=false;
+const presis=(a,b)=>{const m=map.distance(a,b);return m<100?Math.round(m)+" m":m<1000?Math.round(m/10)*10+" m":no(m/1000)+" km"};
+function visGps(){gpsLag.clearLayers();$("meg").setAttribute("aria-pressed",vilHa);$("her").hidden=!(plassPaa()&&pos);if(!pos){if($("gps"))$("gps").textContent="";return}
+  const s=valgt&&finn(valgt);if(s)L.polyline([pos.ll,[s.lat,s.lng]],{color:"#0b57d0",weight:3,dashArray:"6 7",interactive:false}).addTo(gpsLag);
+  L.circle(pos.ll,{radius:pos.n,color:"#0b57d0",weight:1,fillOpacity:.1,interactive:false}).addTo(gpsLag);L.circleMarker(pos.ll,{radius:8,color:"#fff",weight:3,fillColor:"#0b57d0",fillOpacity:1,interactive:false}).addTo(gpsLag);
+  if($("gps")&&s){const a={lat:pos.ll[0],lng:pos.ll[1]},g=(Math.atan2((s.lng-a.lng)*Math.cos(a.lat*Math.PI/180),s.lat-a.lat)*180/Math.PI+360)%360,alder=Date.now()-pos.t>6e4;$("gps").textContent=`${presis(pos.ll,[s.lat,s.lng])} mot ${retning(a,s)} (${Math.round(g)%360}°) fra deg, ± ${Math.round(pos.n)} m${alder?". Posisjonen er gammel":""}`}}
+const plassPaa=()=>$("ny").getAttribute("aria-pressed")==="true";
+function gpsFeil(t){clearTimeout(hintT);hint(t);hintT=setTimeout(()=>hint(),7000)}
+function gpsStart(){if(vakt!==null||!navigator.geolocation)return;vakt=navigator.geolocation.watchPosition(q=>{const forst=!pos;pos={ll:[q.coords.latitude,q.coords.longitude],n:q.coords.accuracy||0,t:q.timestamp||Date.now()};
+    if(folg){if(map.options.maxBounds.contains(pos.ll))map.setView(pos.ll,forst?Math.max(16,map.getZoom()):map.getZoom(),{animate:!forst});else{folg=false;gpsFeil(`Du er utenfor kartet, ${presis(pos.ll,[SENTRUM.lat,SENTRUM.lng])} fra Skoganvarre.`)}}
+    visGps();if(forst&&p.sort==="n")tegn()},e=>{if(e.code===1){gpsAv();gpsFeil("Appen får ikke bruke posisjonen din. Slå det på i Innstillinger på telefonen, under Personvern og sikkerhet og Stedstjenester.")}else if(!pos)gpsFeil("Fant ikke posisjonen ennå. Prøv der du har fri sikt mot himmelen.")},{enableHighAccuracy:true,maximumAge:5000,timeout:30000})}
+function gpsStopp(){if(vakt!==null)navigator.geolocation.clearWatch(vakt);vakt=null}
+function gpsPaa(){if(!navigator.geolocation)return gpsFeil("Telefonen gir ikke posisjon her.");vilHa=true;gpsStart();visGps()}
+function gpsAv(){vilHa=folg=false;gpsStopp();pos=null;visGps()}
+$("meg").onclick=()=>{if(vilHa&&(folg||!pos))return gpsAv();folg=true;if(!vilHa)return gpsPaa();if(map.options.maxBounds.contains(pos.ll))map.setView(pos.ll,Math.max(16,map.getZoom()));else{folg=false;gpsFeil(`Du er utenfor kartet, ${presis(pos.ll,[SENTRUM.lat,SENTRUM.lng])} fra Skoganvarre.`);clearTimeout(utT);if(utenfor){gpsAv()}utenfor=true;utT=setTimeout(()=>utenfor=false,7000)}};let utenfor=false,utT;
+map.on("dragstart",()=>{folg=false});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)gpsStopp();else if(vilHa)gpsStart()});setInterval(()=>{if(pos&&valgt)visGps()},15000);
+$("ny").addEventListener("click",()=>{if(plassPaa()&&!vilHa)gpsPaa();visGps()});map.on("click",visGps);
+$("her").onclick=()=>{if(!pos)return;if(!map.options.maxBounds.contains(pos.ll)){gpsFeil("Du er utenfor kartet.");return}map.fire("click",{latlng:L.latLng(pos.ll)})};
+
+// Kart uten nett
+async function kartStatus(){const n=await F.kartAntall();$("kartM").textContent=n===null?"Kan ikke lagre kart i denne nettleseren.":n>=60?"Hele kartet ligger på telefonen.":`${n} av 60 kartbilder ligger på telefonen. Last ned resten mens du har nett.`;$("kartB").hidden=n===null||n>=60}
+$("kartB").onclick=async()=>{$("kartB").disabled=true;$("kartP").hidden=false;const feil=await F.lastKart(n=>{$("kartP").value=n;$("kartM").textContent=`Laster ned, ${n} av 60 …`});$("kartP").hidden=true;$("kartB").disabled=false;await kartStatus();if(feil)$("kartM").textContent+=` ${feil} gikk ikke. Sjekk nettet og prøv igjen.`};kartStatus();
+F.start($);
+
+skyVis();kartlag();map.fitBounds(L.latLngBounds(FUNN.filter(s=>s.sikker&&s.n<35).map(s=>[s.lat,s.lng])),{padding:[20,20]});tegn();
+(async()=>{try{dl=await window.claude?.use?.("downloads")??null}catch{dl=null}})();
+(async()=>{
+  try{[db,assets]=await Promise.all(["db","assets"].map(n=>window.claude?.use?.(n)?.catch?.(()=>null)))}catch{}
+  if(valgt&&!/^[po]/.test(valgt))tegnBilder();
+  if(!db){dbFeil=true;return hint("Det du registrerer, kan ikke lagres i denne visningen.")}
+  db.collection("steiner").onSnapshot(q=>{
+    const fersk=!q.metadata?.fromCache,ny={},for_=JSON.stringify(felt[valgt]||{});for(const d of q.docs)ny[d.id]={...d.data()};
+    for(const i in ko)if(ko[i].gaar&&server[i])ny[i]=server[i];
+    server=fersk?ny:{...server,...ny};flett();
+    if(fersk&&!lastet){lastet=true;sendAlt()}
+    if(valgt&&!flytter&&$("stor").hidden&&JSON.stringify(felt[valgt]||{})!==for_&&!$("ark").contains(document.activeElement?.closest("input,textarea,select")))oppdater();
+    tegn()},()=>hint("Fikk ikke hentet det som er lagret. Åpne siden på nytt."));
+})();
+}
+</script></body></html>
