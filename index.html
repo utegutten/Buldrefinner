@@ -28,7 +28,7 @@ nav{display:flex;border-top:1px solid var(--line)}nav button{flex:1;border:0;bor
 .treff{width:34px;height:34px;display:grid;place-items:center;justify-content:center;white-space:nowrap}
 .pin{display:grid;place-items:center;min-width:14px;height:14px;border-radius:7px;border:1.5px solid #fff;color:#fff;font-weight:700;font-size:11px;line-height:1;box-shadow:0 1px 3px #0008;background:#1457c2}
 .pin.navn{height:20px;padding:0 5px;border-radius:10px}.pin.ngu,.st.ngu{background:#7b3fa3}.pin.ngu{border-radius:4px;min-width:10px;height:10px}.pin.ngu.stor{min-width:14px;height:14px}.pin.ngu.navn{height:20px;border-radius:5px}
-.pin.tre{border-style:dashed}.verifisert{background:#14713a!important}.avvist{background:#62676e!important}.pin.valgt{outline:3px solid #d63a12}
+.pin.tre{border-style:dashed}.pin.knaus.ubesokt{background:#6f86a8}.verifisert{background:#14713a!important}.avvist{background:#62676e!important}.pin.valgt{outline:3px solid #d63a12}
 .rader{list-style:none;margin:0 auto;padding:0}
 .rader button{width:100%;display:grid;grid-template-columns:60px 1fr;gap:12px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0;font-weight:400}
 .st{border-radius:8px;color:#fff;font-weight:700;text-align:center;padding:9px 0;background:#1457c2}
@@ -65,7 +65,7 @@ progress{width:100%;height:12px;accent-color:var(--red)}
 <body>
 <main>
 <section id="kart" aria-label="Kart"><div id="map"></div>
-<div class="lag"><button data-k="topo">Kart</button><button data-k="bakke">Terreng</button><button id="meg" aria-pressed="false">Min posisjon</button><button id="ny">Legg til stein</button><button id="her" hidden>Der jeg står</button><button id="tur">Turliste</button><button id="sky">Skytefelt</button><button id="null" hidden>Nullstill filter</button><p id="hint" hidden></p></div>
+<div class="lag"><button data-k="topo">Kart</button><button data-k="bakke">Terreng</button><button data-k="foto">Flyfoto</button><button id="meg" aria-pressed="false">Min posisjon</button><button id="ny">Legg til stein</button><button id="her" hidden>Der jeg står</button><button id="tur">Turliste</button><button id="sky">Skytefelt</button><button id="null" hidden>Nullstill filter</button><p id="hint" hidden></p></div>
 <svg id="sikte" viewBox="0 0 56 56" aria-hidden="true" hidden><g fill="none" stroke="#fff" stroke-width="5"><circle cx="28" cy="28" r="15"/><path d="M28 2v18M28 36v18M2 28h18M36 28h18"/></g><g fill="none" stroke="#c9340e" stroke-width="2.5"><circle cx="28" cy="28" r="15"/><path d="M28 3v17M28 36v17M3 28h17M36 28h17"/></g><circle cx="28" cy="28" r="2" fill="#c9340e"/></svg>
 <div id="flyttbar" hidden><button id="flyttNei">Avbryt</button><button id="flyttJa">Lagre plass</button></div></section>
 <section id="liste" hidden><h1>Mulige steiner</h1>
@@ -87,15 +87,15 @@ progress{width:100%;height:12px;accent-color:var(--red)}
 <div class="rad" style="margin-bottom:6px"><button id="gpxT">GPX av turlista</button><button id="gpxL">GPX av denne lista</button></div><p class="lite" id="gpxM" role="status"></p>
 <ul id="rader" class="rader"></ul></div></section>
 <section id="om" hidden><h1>Mer</h1>
-<h2>Kart uten nett</h2><p id="kartM" role="status"></p><progress id="kartP" max="60" value="0" hidden></progress><div class="rad"><button id="kartB">Last ned kartet (37 MB)</button></div>
+<h2>Kart uten nett</h2><p id="kartM" role="status"></p><progress id="kartP" max="101" value="0" hidden></progress><div class="rad"><button id="kartB">Last ned kartet (48 MB)</button></div>
 <h2>Hent og send</h2><p>Før tur: trykk «Send til feltappen» under Om i Buldrefinner i Claude, arkiver filen i Filer, og hent den her. Etter tur: send herfra, og hent filen i Claude. Det du registrerer, ligger bare på denne telefonen til du sender det, så send etter hver tur.</p>
 <div class="rad"><button id="sendB">Send til Claude</button><label class="fil">Hent fra Claude<input type="file" id="hentB" accept=".json,application/json"></label></div><p class="lite" id="flyttM" role="status"></p>
 <h2>Om treffene</h2>
 <p>Søket i høydedata dekker 6 × 10 km rundt og nord for Skoganvarre. NGU-blokkene går videre nordover til Brennelv. Vil du ha et annet område, be Claude om det, så blir siden oppdatert.</p>
-<h2>Blokker fra NGU (lilla)</h2><p>87 enkeltblokker fra NGUs kvartærgeologiske kart Øvre Brennelv (Eilertsen 2017, 1:15 000). «Stor» er over ca. 10 m³, «Liten» er under. Zoom inn for å se teksten på merkene. Oppgitt nøyaktighet er ca. 4 m. Nesten ingen av dem synes i høydedataene, så høyden er ukjent.</p>
-<h2>Slik er de blå funnet</h2><p>En modell er lært opp på navngitte steiner fra Kartverkets stedsnavnregister og blokker fra NGUs kart, ellers i Finnmark, Troms og Innlandet. Claude har så sett gjennom terrengbildet av de beste treffene.</p>
-<h2>Hvor god er den?</h2><p>I en test på 77 kjente steiner fant modellen 33 med streng grense og 59 når den fikk ta med svært mange feiltreff. Mange steiner mangler altså fortsatt, særlig små steiner og steiner i tett skog.</p>
-<h2>Tydelige og mulige</h2><p>Tydelige treff har avgrenset blokkform i bakken. Mulige treff kan like gjerne være knauser, og vises når du slår dem på i lista. Høyden er målt i bakkemodellen, som ofte glatter ut stein, så den virkelige høyden kan være en annen.</p>
+<h2>Blokker fra NGU (lilla)</h2><p>87 enkeltblokker fra NGUs kvartærgeologiske kart Øvre Brennelv (Eilertsen 2017, 1:15 000). «Stor» er over ca. 10 m³, «Liten» er under. Zoom inn for å se teksten på merkene. Oppgitt nøyaktighet er ca. 4 m. Seks av dem har målt høyde fra laserpunktene. For resten er høyden ukjent.</p>
+<h2>Laserblokker</h2><p>369 blokker funnet direkte i laserpunktene fra flyskanning, 222 sikre og 147 mulige. Søket bruker det laveste siste ekkoet i hver rute på en halv meter, så løv og greiner stort sett faller bort. Bygninger og veier er tatt ut. En sikker blokk har også sterk refleks, som stein, og har ikke vokst mellom skanningene.</p><p>Claude har sett gjennom alle treffene i terrengbildet, men de er ikke sjekket ute. I en stikkprøve på 21 treff var steinen synlig på flyfoto for omtrent to av tre. De fleste andre lå under trær. Steiner under ca. 1,5 m og steiner i tett skog kan mangle.</p>
+<h2>Eldre treff</h2><p>54 treff fra en modell som bare så på bakkemodellen. To av dem er også funnet i laserpunktene. 16 ligner mer på fjell i dagen og er merket «trolig knaus». Mulige treff vises når du slår dem på i lista.</p>
+<h2>Flyfoto som bakgrunn</h2><p>Fargene er fra Kartverkets flybilder fra 2024 (©Kartverket). De dekker ca. 11 km² rundt Porsangmoen. Resten viser vanlig kart. Selve leiren er klippet ut.</p>
 <h2>Skytefeltet (rosa grense)</h2><p>Mange av steinene ligger i Porsangmoen og Halkavarre skyte- og øvingsfelt. Forsvarsbygg skriver at ferdsel kan være livsfarlig under militær aktivitet, og fraråder å gå i nedslagsfeltet, som er merket med røde trekantskilt. Nedslagsfeltet er ikke tegnet på dette kartet. Sjekk skytevarselet hver gang, og følg skiltene.</p><p><a href="https://www.forsvarsbygg.no/eiendomsforvaltning/skyte-og-ovningsfelt/porsangmoen-halkavarre" target="_blank" rel="noopener">Åpne skytevarselet</a><br>Skytefeltet: <a href="tel:+4747465792">474 65 792</a>. Daghavende offiser: <a href="tel:+4745403335">454 03 335</a>.</p>
 <h2>Planlegge tur</h2><p>Trykk «Vil besøke» på steinene du er interessert i, og «Turliste» på kartet for å se bare dem. «Nærmeste ubesøkte» tar deg videre fra steinen du står ved. Avstander er i luftlinje.</p>
 <h2>Områder</h2><p>Steiner med høyst 300 m til nærmeste nabo samles i et område. «Ikke stein» regnes ikke med, og mulige treff bare når de er slått på i lista. En stein som ligger alene, vises først når den er bekreftet. Gi området et navn ved å trykke på det.</p>
@@ -113,29 +113,400 @@ progress{width:100%;height:12px;accent-color:var(--red)}
 <script src="felt.js"></script>
 <script>
 {
+const LASER=[
+{"id":"b6988086_2512126","laser":true,"sikker":true,"lat":69.880862,"lng":25.121257,"h":4.3,"a":18,"l":10,"n":-1000,"nr":1,"v":1670,"to":1},
+{"id":"b6995622_2496558","laser":true,"sikker":true,"lat":69.956221,"lng":24.965577,"h":3.7,"a":19,"l":7,"n":-999,"nr":2,"v":110,"to":1},
+{"id":"b6985454_2508078","laser":true,"sikker":true,"lat":69.854544,"lng":25.08078,"h":3.7,"a":2,"l":13,"n":-998,"nr":3,"v":490,"to":1},
+{"id":"b6982901_2506262","laser":true,"sikker":true,"lat":69.829009,"lng":25.062616,"h":3.7,"a":12,"l":27,"n":-997,"nr":4,"v":100,"to":0},
+{"id":"b6989026_2502154","laser":true,"sikker":true,"lat":69.890259,"lng":25.021538,"h":3.7,"a":10,"l":16,"n":-996,"nr":5,"v":90,"to":1},
+{"id":"b6986441_2503478","laser":true,"sikker":true,"lat":69.864412,"lng":25.034784,"h":3.6,"a":4,"l":2,"n":-995,"nr":6,"v":220,"to":1},
+{"id":"b6982716_2506324","laser":true,"sikker":true,"lat":69.827158,"lng":25.063236,"h":3.6,"a":6,"l":11,"n":-994,"nr":7,"v":280,"to":0},
+{"id":"b6982851_2506499","laser":true,"sikker":true,"lat":69.828512,"lng":25.064995,"h":3.5,"a":9,"l":19,"n":-993,"nr":8,"v":180,"to":0},
+{"id":"b6987950_2505832","laser":true,"sikker":true,"lat":69.879502,"lng":25.058316,"h":3.4,"a":11,"l":12,"n":-992,"nr":9,"v":700,"to":1},
+{"id":"b6986857_2501208","laser":true,"sikker":true,"lat":69.868574,"lng":25.012083,"h":3.4,"a":5,"l":25,"n":-991,"nr":10,"v":1020,"to":1},
+{"id":"b6986869_2501104","laser":true,"sikker":true,"lat":69.86869,"lng":25.011036,"h":3.4,"a":18,"l":27,"n":-990,"nr":11,"v":1050,"to":1},
+{"id":"b6985125_2511536","laser":true,"sikker":true,"lat":69.851247,"lng":25.115358,"h":3.3,"a":10,"l":23,"n":-989,"nr":12,"v":280,"to":1},
+{"id":"b6982604_2512823","laser":true,"sikker":true,"lat":69.826041,"lng":25.12823,"h":3.3,"a":2,"l":14,"n":-988,"nr":13,"v":130,"to":1},
+{"id":"b6983647_2510251","laser":true,"sikker":true,"lat":69.836472,"lng":25.102511,"h":3.2,"a":7,"l":10,"n":-987,"nr":14,"v":120,"to":1},
+{"id":"b6997510_2490712","laser":true,"sikker":true,"lat":69.975097,"lng":24.907121,"h":3.2,"a":6,"l":20,"n":-986,"nr":15,"v":910,"to":0},
+{"id":"b6986832_2501422","laser":true,"sikker":true,"lat":69.868317,"lng":25.014221,"h":3.1,"a":12,"l":27,"n":-985,"nr":16,"v":970,"to":1},
+{"id":"b6985494_2505126","laser":true,"sikker":true,"lat":69.854936,"lng":25.051258,"h":3.1,"a":18,"l":28,"n":-984,"nr":17,"v":30,"to":1},
+{"id":"b6991946_2495396","laser":true,"sikker":true,"lat":69.919457,"lng":24.95396,"h":3.1,"a":17,"l":13,"n":-983,"nr":18,"v":1000,"to":1},
+{"id":"b6993430_2498494","laser":true,"sikker":true,"lat":69.934296,"lng":24.984938,"h":3.1,"a":12,"l":12,"n":-982,"nr":19,"v":320,"to":1},
+{"id":"b6981602_2501461","laser":true,"sikker":true,"lat":69.816024,"lng":25.014609,"h":3.1,"a":6,"l":27,"n":-981,"nr":20,"v":1420,"to":0},
+{"id":"b6981794_2503408","laser":true,"sikker":true,"lat":69.817943,"lng":25.034077,"h":3.1,"a":4,"l":19,"n":-980,"nr":21,"v":1000,"to":0},
+{"id":"b6985136_2511536","laser":true,"sikker":true,"lat":69.851359,"lng":25.115358,"h":3.0,"a":16,"l":20,"n":-979,"nr":22,"v":280,"to":1},
+{"id":"b6995255_2490520","laser":true,"sikker":true,"lat":69.952547,"lng":24.905205,"h":3.0,"a":7,"l":17,"n":-978,"nr":23,"v":640,"to":0},
+{"id":"b6982687_2513451","laser":true,"sikker":true,"lat":69.826872,"lng":25.134505,"h":3.0,"a":6,"l":6,"n":-977,"nr":24,"v":370,"to":1},
+{"id":"b6986948_2501404","laser":true,"sikker":true,"lat":69.869485,"lng":25.014036,"h":3.0,"a":18,"l":18,"n":-976,"nr":25,"v":910,"to":1},
+{"id":"b6983914_2503060","laser":true,"sikker":true,"lat":69.839138,"lng":25.030602,"h":3.0,"a":5,"l":21,"n":-975,"nr":26,"v":1180,"to":0},
+{"id":"b6986922_2501259","laser":true,"sikker":true,"lat":69.86922,"lng":25.012592,"h":3.0,"a":11,"l":14,"n":-974,"nr":27,"v":970,"to":1},
+{"id":"b6982093_2513593","laser":true,"sikker":true,"lat":69.820928,"lng":25.135929,"h":2.9,"a":21,"l":6,"n":-973,"nr":28,"v":180,"to":0},
+{"id":"b6981600_2504423","laser":true,"sikker":true,"lat":69.816004,"lng":25.044226,"h":2.9,"a":4,"l":6,"n":-972,"nr":29,"v":1190,"to":0},
+{"id":"b6981793_2506787","laser":true,"sikker":true,"lat":69.817929,"lng":25.067868,"h":2.9,"a":10,"l":12,"n":-971,"nr":30,"v":1280,"to":0},
+{"id":"b6984512_2510311","laser":true,"sikker":true,"lat":69.845123,"lng":25.103109,"h":2.9,"a":7,"l":8,"n":-970,"nr":31,"v":640,"to":1},
+{"id":"b6983873_2512101","laser":true,"sikker":true,"lat":69.838731,"lng":25.121013,"h":2.8,"a":11,"l":6,"n":-969,"nr":32,"v":550,"to":1},
+{"id":"b6991965_2495438","laser":true,"sikker":true,"lat":69.919648,"lng":24.954383,"h":2.8,"a":4,"l":15,"n":-968,"nr":33,"v":990,"to":1},
+{"id":"b6981785_2513416","laser":true,"sikker":true,"lat":69.81785,"lng":25.134162,"h":2.8,"a":6,"l":4,"n":-967,"nr":34,"v":40,"to":0},
+{"id":"b6982507_2511198","laser":true,"sikker":true,"lat":69.825066,"lng":25.111977,"h":2.8,"a":4,"l":20,"n":-966,"nr":35,"v":130,"to":0},
+{"id":"b6985123_2511607","laser":true,"sikker":true,"lat":69.85123,"lng":25.11607,"h":2.8,"a":2,"l":26,"n":-965,"nr":36,"v":300,"to":1},
+{"id":"b6984531_2510306","laser":true,"sikker":true,"lat":69.845306,"lng":25.103061,"h":2.7,"a":5,"l":8,"n":-964,"nr":37,"v":640,"to":1},
+{"id":"b6982844_2506455","laser":true,"sikker":true,"lat":69.82844,"lng":25.064548,"h":2.7,"a":2,"l":7,"n":-963,"nr":38,"v":180,"to":0},
+{"id":"b6987461_2512674","laser":true,"sikker":true,"lat":69.874614,"lng":25.12674,"h":2.7,"a":15,"l":12,"n":-962,"nr":39,"v":2140,"to":1},
+{"id":"b6996939_2498363","laser":true,"sikker":true,"lat":69.969386,"lng":24.983627,"h":2.7,"a":13,"l":13,"n":-961,"nr":40,"v":460,"to":0},
+{"id":"b6981602_2503259","laser":true,"sikker":true,"lat":69.816018,"lng":25.032592,"h":2.7,"a":6,"l":20,"n":-960,"nr":41,"v":1220,"to":0},
+{"id":"b6983004_2506629","laser":true,"sikker":true,"lat":69.830036,"lng":25.066292,"h":2.7,"a":3,"l":20,"n":-959,"nr":42,"v":60,"to":0},
+{"id":"b6991902_2495466","laser":true,"sikker":true,"lat":69.919019,"lng":24.954656,"h":2.7,"a":10,"l":23,"n":-958,"nr":43,"v":970,"to":1},
+{"id":"b6981765_2504565","laser":true,"sikker":true,"lat":69.817654,"lng":25.04565,"h":2.7,"a":14,"l":7,"n":-957,"nr":44,"v":1020,"to":0},
+{"id":"b6982244_2505867","laser":true,"sikker":true,"lat":69.822439,"lng":25.05867,"h":2.6,"a":4,"l":7,"n":-956,"nr":45,"v":670,"to":0},
+{"id":"b6983947_2509305","laser":true,"sikker":true,"lat":69.83947,"lng":25.093049,"h":2.6,"a":2,"l":13,"n":-955,"nr":46,"v":250,"to":0},
+{"id":"b6984397_2510651","laser":true,"sikker":true,"lat":69.843971,"lng":25.106513,"h":2.6,"a":2,"l":12,"n":-954,"nr":47,"v":610,"to":1},
+{"id":"b6981767_2503446","laser":true,"sikker":true,"lat":69.817672,"lng":25.034461,"h":2.6,"a":2,"l":2,"n":-953,"nr":48,"v":1020,"to":0},
+{"id":"b6982423_2513149","laser":true,"sikker":true,"lat":69.82423,"lng":25.131493,"h":2.5,"a":3,"l":2,"n":-952,"nr":49,"v":210,"to":0},
+{"id":"b6986897_2501451","laser":true,"sikker":true,"lat":69.868966,"lng":25.014507,"h":2.5,"a":2,"l":24,"n":-951,"nr":50,"v":920,"to":1},
+{"id":"b6981779_2503443","laser":true,"sikker":true,"lat":69.817792,"lng":25.034427,"h":2.5,"a":2,"l":9,"n":-950,"nr":51,"v":1010,"to":0},
+{"id":"b6981719_2504295","laser":true,"sikker":true,"lat":69.817193,"lng":25.042946,"h":2.5,"a":2,"l":13,"n":-949,"nr":52,"v":1050,"to":0},
+{"id":"b6982862_2506569","laser":true,"sikker":true,"lat":69.828623,"lng":25.065694,"h":2.5,"a":2,"l":21,"n":-948,"nr":53,"v":180,"to":0},
+{"id":"b6987344_2511322","laser":true,"sikker":true,"lat":69.873442,"lng":25.113216,"h":2.5,"a":1,"l":21,"n":-947,"nr":54,"v":1800,"to":1},
+{"id":"b6982853_2506489","laser":true,"sikker":true,"lat":69.828531,"lng":25.064886,"h":2.5,"a":2,"l":16,"n":-946,"nr":55,"v":180,"to":0},
+{"id":"b6987794_2507511","laser":true,"sikker":true,"lat":69.877943,"lng":25.075109,"h":2.5,"a":2,"l":9,"n":-945,"nr":56,"v":720,"to":1},
+{"id":"b6982894_2506471","laser":true,"sikker":true,"lat":69.828937,"lng":25.064713,"h":2.4,"a":3,"l":13,"n":-944,"nr":57,"v":130,"to":0},
+{"id":"b6982904_2506281","laser":true,"sikker":true,"lat":69.829036,"lng":25.062811,"h":2.4,"a":4,"l":27,"n":-943,"nr":58,"v":100,"to":0},
+{"id":"b6985113_2511721","laser":true,"sikker":true,"lat":69.851128,"lng":25.117206,"h":2.4,"a":10,"l":20,"n":-942,"nr":59,"v":340,"to":1},
+{"id":"b6981672_2504525","laser":true,"sikker":true,"lat":69.816724,"lng":25.04525,"h":2.4,"a":2,"l":3,"n":-941,"nr":60,"v":1120,"to":0},
+{"id":"b6981596_2506594","laser":true,"sikker":true,"lat":69.815963,"lng":25.065936,"h":2.4,"a":3,"l":7,"n":-940,"nr":61,"v":1370,"to":0},
+{"id":"b6982418_2503077","laser":true,"sikker":true,"lat":69.824177,"lng":25.030773,"h":2.3,"a":4,"l":25,"n":-939,"nr":62,"v":380,"to":0},
+{"id":"b6983363_2509544","laser":true,"sikker":true,"lat":69.833634,"lng":25.095441,"h":2.3,"a":2,"l":24,"n":-938,"nr":63,"v":140,"to":1},
+{"id":"b6982836_2507009","laser":true,"sikker":true,"lat":69.828362,"lng":25.070091,"h":2.3,"a":3,"l":26,"n":-937,"nr":64,"v":290,"to":0},
+{"id":"b6989522_2503219","laser":true,"sikker":true,"lat":69.895217,"lng":25.032186,"h":2.3,"a":2,"l":3,"n":-936,"nr":65,"v":30,"to":1},
+{"id":"b6990316_2503454","laser":true,"sikker":true,"lat":69.903164,"lng":25.034536,"h":2.3,"a":2,"l":17,"n":-935,"nr":66,"v":90,"to":1},
+{"id":"b6986120_2510002","laser":true,"sikker":true,"lat":69.8612,"lng":25.100025,"h":2.2,"a":2,"l":6,"n":-934,"nr":67,"v":460,"to":1},
+{"id":"b6985477_2510617","laser":true,"sikker":true,"lat":69.854771,"lng":25.106173,"h":2.2,"a":22,"l":9,"n":-933,"nr":68,"v":440,"to":1},
+{"id":"b6989601_2514469","laser":true,"sikker":true,"lat":69.896014,"lng":25.144693,"h":2.2,"a":2,"l":12,"n":-932,"nr":69,"v":1590,"to":1},
+{"id":"b6986831_2501403","laser":true,"sikker":true,"lat":69.868311,"lng":25.014033,"h":2.2,"a":4,"l":14,"n":-931,"nr":70,"v":980,"to":1},
+{"id":"b6986839_2501336","laser":true,"sikker":true,"lat":69.86839,"lng":25.013358,"h":2.2,"a":4,"l":21,"n":-930,"nr":71,"v":1000,"to":1},
+{"id":"b6988430_2512815","laser":true,"sikker":true,"lat":69.884296,"lng":25.128147,"h":2.2,"a":4,"l":6,"n":-929,"nr":72,"v":1780,"to":1},
+{"id":"b6984461_2508252","laser":true,"sikker":true,"lat":69.844612,"lng":25.082522,"h":2.2,"a":4,"l":10,"n":-928,"nr":73,"v":180,"to":1},
+{"id":"b6981803_2503444","laser":true,"sikker":true,"lat":69.81803,"lng":25.034441,"h":2.2,"a":6,"l":12,"n":-927,"nr":74,"v":990,"to":0},
+{"id":"b6981637_2503224","laser":true,"sikker":true,"lat":69.816374,"lng":25.032238,"h":2.1,"a":5,"l":26,"n":-926,"nr":75,"v":1190,"to":0},
+{"id":"b6991919_2495600","laser":true,"sikker":true,"lat":69.919189,"lng":24.956001,"h":2.1,"a":5,"l":13,"n":-925,"nr":76,"v":920,"to":1},
+{"id":"b6988349_2504742","laser":true,"sikker":true,"lat":69.883495,"lng":25.047423,"h":2.1,"a":4,"l":6,"n":-924,"nr":77,"v":640,"to":1},
+{"id":"b6984109_2508014","laser":true,"sikker":true,"lat":69.841092,"lng":25.080143,"h":2.1,"a":16,"l":8,"n":-923,"nr":78,"v":100,"to":1},
+{"id":"b6983837_2503018","laser":true,"sikker":true,"lat":69.83837,"lng":25.030179,"h":2.1,"a":11,"l":13,"n":-922,"nr":79,"v":1100,"to":0},
+{"id":"b6986918_2501215","laser":true,"sikker":true,"lat":69.869185,"lng":25.012154,"h":2.1,"a":3,"l":15,"n":-921,"nr":80,"v":980,"to":1},
+{"id":"b6999913_2490607","laser":true,"sikker":true,"lat":69.999128,"lng":24.906069,"h":2.1,"a":3,"l":18,"n":-920,"nr":81,"v":740,"to":0},
+{"id":"b6986834_2501338","laser":true,"sikker":true,"lat":69.868344,"lng":25.013383,"h":2.1,"a":6,"l":20,"n":-919,"nr":82,"v":1000,"to":1},
+{"id":"b6982877_2506520","laser":true,"sikker":true,"lat":69.828768,"lng":25.065196,"h":2.1,"a":2,"l":27,"n":-918,"nr":83,"v":160,"to":0},
+{"id":"b6986846_2513471","laser":true,"sikker":true,"lat":69.86846,"lng":25.13471,"h":2.1,"a":4,"l":12,"n":-917,"nr":84,"v":1980,"to":1},
+{"id":"b6981371_2511463","laser":true,"sikker":true,"lat":69.813712,"lng":25.114626,"h":2.1,"a":2,"l":13,"n":-916,"nr":85,"v":590,"to":0},
+{"id":"b6986833_2501455","laser":true,"sikker":true,"lat":69.868326,"lng":25.014549,"h":2.1,"a":8,"l":28,"n":-915,"nr":86,"v":960,"to":1},
+{"id":"b6986417_2503522","laser":true,"sikker":true,"lat":69.864175,"lng":25.035219,"h":2.1,"a":2,"l":5,"n":-914,"nr":87,"v":220,"to":1},
+{"id":"b6981785_2503402","laser":true,"sikker":true,"lat":69.81785,"lng":25.034018,"h":2.1,"a":7,"l":18,"n":-913,"nr":88,"v":1010,"to":0},
+{"id":"b6984918_2502552","laser":true,"sikker":true,"lat":69.849175,"lng":25.025524,"h":2.1,"a":13,"l":9,"n":-912,"nr":89,"v":1110,"to":1},
+{"id":"b6981819_2503400","laser":true,"sikker":true,"lat":69.818187,"lng":25.034002,"h":2.0,"a":8,"l":24,"n":-911,"nr":90,"v":970,"to":0},
+{"id":"b6982235_2506583","laser":true,"sikker":true,"lat":69.822353,"lng":25.065826,"h":2.0,"a":4,"l":12,"n":-910,"nr":91,"v":800,"to":0},
+{"id":"b6986339_2509914","laser":true,"sikker":true,"lat":69.863391,"lng":25.099138,"h":2.0,"a":5,"l":16,"n":-909,"nr":92,"v":670,"to":1},
+{"id":"b6983358_2509481","laser":true,"sikker":true,"lat":69.833576,"lng":25.09481,"h":2.0,"a":2,"l":15,"n":-908,"nr":93,"v":120,"to":1},
+{"id":"b6986936_2501423","laser":true,"sikker":true,"lat":69.869356,"lng":25.014234,"h":2.0,"a":4,"l":16,"n":-907,"nr":94,"v":910,"to":1},
+{"id":"b6984520_2514245","laser":true,"sikker":true,"lat":69.845204,"lng":25.142455,"h":2.0,"a":6,"l":5,"n":-906,"nr":95,"v":450,"to":1},
+{"id":"b6986865_2501146","laser":true,"sikker":true,"lat":69.868654,"lng":25.011462,"h":2.0,"a":4,"l":22,"n":-905,"nr":96,"v":1040,"to":1},
+{"id":"b6983259_2509193","laser":true,"sikker":true,"lat":69.832591,"lng":25.091927,"h":2.0,"a":13,"l":21,"n":-904,"nr":97,"v":170,"to":1},
+{"id":"b6981704_2504902","laser":true,"sikker":true,"lat":69.817044,"lng":25.04902,"h":2.0,"a":1,"l":1,"n":-903,"nr":98,"v":1110,"to":0},
+{"id":"b6986946_2501365","laser":true,"sikker":true,"lat":69.869462,"lng":25.013653,"h":2.0,"a":2,"l":15,"n":-902,"nr":99,"v":920,"to":1},
+{"id":"b6981408_2505802","laser":true,"sikker":true,"lat":69.814082,"lng":25.05802,"h":2.0,"a":8,"l":14,"n":-901,"nr":100,"v":1520,"to":0},
+{"id":"b6983288_2509176","laser":true,"sikker":true,"lat":69.832878,"lng":25.09176,"h":2.0,"a":7,"l":18,"n":-900,"nr":101,"v":140,"to":1},
+{"id":"b6997585_2492192","laser":true,"sikker":true,"lat":69.975854,"lng":24.921917,"h":2.0,"a":6,"l":25,"n":-899,"nr":102,"v":340,"to":0},
+{"id":"b6986900_2501093","laser":true,"sikker":true,"lat":69.868999,"lng":25.010932,"h":2.0,"a":4,"l":27,"n":-898,"nr":103,"v":1040,"to":1},
+{"id":"b6982382_2508921","laser":true,"sikker":true,"lat":69.823822,"lng":25.089215,"h":1.9,"a":4,"l":2,"n":-897,"nr":104,"v":840,"to":0},
+{"id":"b6983281_2509170","laser":true,"sikker":true,"lat":69.832808,"lng":25.091696,"h":1.9,"a":2,"l":19,"n":-896,"nr":105,"v":150,"to":1},
+{"id":"b6985802_2509358","laser":true,"sikker":true,"lat":69.858018,"lng":25.093579,"h":1.9,"a":3,"l":8,"n":-895,"nr":106,"v":30,"to":1},
+{"id":"b6985659_2501431","laser":true,"sikker":true,"lat":69.856591,"lng":25.014305,"h":1.9,"a":2,"l":27,"n":-894,"nr":107,"v":1280,"to":1},
+{"id":"b6986501_2503180","laser":true,"sikker":true,"lat":69.865006,"lng":25.031801,"h":1.9,"a":6,"l":2,"n":-893,"nr":108,"v":310,"to":1},
+{"id":"b6985176_2507812","laser":true,"sikker":true,"lat":69.851759,"lng":25.078116,"h":1.9,"a":3,"l":13,"n":-892,"nr":109,"v":270,"to":1},
+{"id":"b6987884_2500509","laser":true,"sikker":true,"lat":69.878841,"lng":25.005087,"h":1.9,"a":4,"l":19,"n":-891,"nr":110,"v":680,"to":1},
+{"id":"b6981784_2503415","laser":true,"sikker":true,"lat":69.81784,"lng":25.034154,"h":1.9,"a":4,"l":8,"n":-890,"nr":111,"v":1010,"to":0},
+{"id":"b6985665_2506664","laser":true,"sikker":true,"lat":69.856651,"lng":25.066644,"h":1.9,"a":4,"l":20,"n":-889,"nr":112,"v":480,"to":1},
+{"id":"b6982542_2506319","laser":true,"sikker":true,"lat":69.825419,"lng":25.063194,"h":1.9,"a":2,"l":1,"n":-888,"nr":113,"v":440,"to":0},
+{"id":"b6986840_2501461","laser":true,"sikker":true,"lat":69.8684,"lng":25.014608,"h":1.9,"a":15,"l":26,"n":-887,"nr":114,"v":950,"to":1},
+{"id":"b6983759_2509748","laser":true,"sikker":true,"lat":69.837588,"lng":25.09748,"h":1.9,"a":7,"l":20,"n":-886,"nr":115,"v":90,"to":1},
+{"id":"b6986922_2501173","laser":true,"sikker":true,"lat":69.869216,"lng":25.011732,"h":1.9,"a":2,"l":14,"n":-885,"nr":116,"v":1000,"to":1},
+{"id":"b6981373_2513539","laser":true,"sikker":true,"lat":69.813733,"lng":25.135393,"h":1.9,"a":2,"l":6,"n":-884,"nr":117,"v":40,"to":0},
+{"id":"b6981562_2501412","laser":true,"sikker":true,"lat":69.815619,"lng":25.014125,"h":1.8,"a":2,"l":17,"n":-883,"nr":118,"v":1470,"to":0},
+{"id":"b6993841_2493277","laser":true,"sikker":true,"lat":69.938406,"lng":24.932769,"h":1.8,"a":6,"l":22,"n":-882,"nr":119,"v":620,"to":0},
+{"id":"b6991902_2495736","laser":true,"sikker":true,"lat":69.919018,"lng":24.957364,"h":1.8,"a":4,"l":6,"n":-881,"nr":120,"v":870,"to":1},
+{"id":"b6986752_2509481","laser":true,"sikker":true,"lat":69.867522,"lng":25.094806,"h":1.8,"a":4,"l":16,"n":-880,"nr":121,"v":1000,"to":1},
+{"id":"b6985200_2514680","laser":true,"sikker":true,"lat":69.852003,"lng":25.146797,"h":1.8,"a":5,"l":21,"n":-879,"nr":122,"v":1130,"to":1},
+{"id":"b6993266_2494628","laser":true,"sikker":true,"lat":69.93266,"lng":24.946282,"h":1.8,"a":4,"l":18,"n":-878,"nr":123,"v":1130,"to":1},
+{"id":"b6996130_2499333","laser":true,"sikker":true,"lat":69.961295,"lng":24.993326,"h":1.8,"a":2,"l":13,"n":-877,"nr":124,"v":980,"to":0},
+{"id":"b6986950_2501390","laser":true,"sikker":true,"lat":69.869503,"lng":25.013905,"h":1.8,"a":4,"l":18,"n":-876,"nr":125,"v":910,"to":1},
+{"id":"b6983047_2510268","laser":true,"sikker":true,"lat":69.830474,"lng":25.102682,"h":1.8,"a":5,"l":25,"n":-875,"nr":126,"v":90,"to":1},
+{"id":"b6985125_2511623","laser":true,"sikker":true,"lat":69.851245,"lng":25.116229,"h":1.8,"a":3,"l":10,"n":-874,"nr":127,"v":310,"to":1},
+{"id":"b6981782_2503318","laser":true,"sikker":true,"lat":69.817825,"lng":25.033184,"h":1.8,"a":5,"l":24,"n":-873,"nr":128,"v":1020,"to":0},
+{"id":"b6987534_2512492","laser":true,"sikker":true,"lat":69.875336,"lng":25.12492,"h":1.8,"a":7,"l":13,"n":-872,"nr":129,"v":2040,"to":1},
+{"id":"b6985111_2511708","laser":true,"sikker":true,"lat":69.851105,"lng":25.117078,"h":1.8,"a":4,"l":18,"n":-871,"nr":130,"v":340,"to":1},
+{"id":"b6984530_2510527","laser":true,"sikker":true,"lat":69.845297,"lng":25.105271,"h":1.8,"a":15,"l":4,"n":-870,"nr":131,"v":560,"to":1},
+{"id":"b6988725_2506623","laser":true,"sikker":true,"lat":69.887246,"lng":25.066234,"h":1.8,"a":2,"l":11,"n":-869,"nr":132,"v":160,"to":1},
+{"id":"b6982205_2510856","laser":true,"sikker":true,"lat":69.822051,"lng":25.108564,"h":1.8,"a":6,"l":4,"n":-868,"nr":133,"v":90,"to":0},
+{"id":"b6985219_2508031","laser":true,"sikker":true,"lat":69.852193,"lng":25.080308,"h":1.8,"a":4,"l":14,"n":-867,"nr":134,"v":360,"to":1},
+{"id":"b6986292_2506736","laser":true,"sikker":true,"lat":69.862917,"lng":25.067361,"h":1.8,"a":5,"l":5,"n":-866,"nr":135,"v":180,"to":1},
+{"id":"b6994743_2496304","laser":true,"sikker":true,"lat":69.947432,"lng":24.963039,"h":1.8,"a":3,"l":11,"n":-865,"nr":136,"v":150,"to":1},
+{"id":"b6989004_2502130","laser":true,"sikker":true,"lat":69.890036,"lng":25.021304,"h":1.8,"a":3,"l":5,"n":-864,"nr":137,"v":70,"to":1},
+{"id":"b6986825_2501420","laser":true,"sikker":true,"lat":69.868249,"lng":25.0142,"h":1.8,"a":4,"l":26,"n":-863,"nr":138,"v":980,"to":1},
+{"id":"b6984009_2508201","laser":true,"sikker":true,"lat":69.840093,"lng":25.082006,"h":1.8,"a":5,"l":6,"n":-862,"nr":139,"v":70,"to":1},
+{"id":"b6989428_2509355","laser":true,"sikker":true,"lat":69.89428,"lng":25.093554,"h":1.8,"a":6,"l":13,"n":-861,"nr":140,"v":190,"to":1},
+{"id":"b6991999_2495624","laser":true,"sikker":true,"lat":69.919993,"lng":24.956239,"h":1.7,"a":2,"l":2,"n":-860,"nr":141,"v":920,"to":1},
+{"id":"b6985639_2502044","laser":true,"sikker":true,"lat":69.856388,"lng":25.020439,"h":1.7,"a":6,"l":26,"n":-859,"nr":142,"v":1060,"to":1},
+{"id":"b6984240_2511240","laser":true,"sikker":true,"lat":69.842399,"lng":25.112404,"h":1.7,"a":4,"l":14,"n":-858,"nr":143,"v":590,"to":1},
+{"id":"b6982758_2502076","laser":true,"sikker":true,"lat":69.827581,"lng":25.020759,"h":1.7,"a":4,"l":5,"n":-857,"nr":144,"v":160,"to":0},
+{"id":"b6987775_2505986","laser":true,"sikker":true,"lat":69.877746,"lng":25.059861,"h":1.7,"a":9,"l":8,"n":-856,"nr":145,"v":610,"to":1},
+{"id":"b6983374_2509527","laser":true,"sikker":true,"lat":69.833742,"lng":25.095271,"h":1.7,"a":8,"l":23,"n":-855,"nr":146,"v":120,"to":1},
+{"id":"b6987646_2511381","laser":true,"sikker":true,"lat":69.876455,"lng":25.113807,"h":1.7,"a":2,"l":10,"n":-854,"nr":147,"v":1610,"to":1},
+{"id":"b6986861_2501495","laser":true,"sikker":true,"lat":69.868608,"lng":25.014952,"h":1.7,"a":10,"l":25,"n":-853,"nr":148,"v":930,"to":1},
+{"id":"b6985113_2511685","laser":true,"sikker":true,"lat":69.851129,"lng":25.116849,"h":1.7,"a":10,"l":13,"n":-852,"nr":149,"v":330,"to":1},
+{"id":"b6981306_2513441","laser":true,"sikker":true,"lat":69.813055,"lng":25.134407,"h":1.7,"a":1,"l":5,"n":-851,"nr":150,"v":80,"to":0},
+{"id":"b6984813_2508531","laser":true,"sikker":true,"lat":69.848128,"lng":25.085311,"h":1.7,"a":2,"l":14,"n":-850,"nr":151,"v":460,"to":1},
+{"id":"b6982647_2507204","laser":true,"sikker":true,"lat":69.826473,"lng":25.072045,"h":1.7,"a":2,"l":7,"n":-849,"nr":152,"v":510,"to":0},
+{"id":"b6982382_2505724","laser":true,"sikker":true,"lat":69.823819,"lng":25.057235,"h":1.7,"a":4,"l":14,"n":-848,"nr":153,"v":510,"to":0},
+{"id":"b6986633_2502477","laser":true,"sikker":true,"lat":69.866333,"lng":25.024772,"h":1.7,"a":1,"l":19,"n":-847,"nr":154,"v":560,"to":1},
+{"id":"b6984928_2508056","laser":true,"sikker":true,"lat":69.849281,"lng":25.080561,"h":1.7,"a":1,"l":12,"n":-846,"nr":155,"v":380,"to":1},
+{"id":"b6989826_2510731","laser":true,"sikker":true,"lat":69.898256,"lng":25.107315,"h":1.7,"a":6,"l":19,"n":-845,"nr":156,"v":170,"to":1},
+{"id":"b6985609_2508588","laser":true,"sikker":true,"lat":69.856091,"lng":25.08588,"h":1.7,"a":7,"l":26,"n":-844,"nr":157,"v":240,"to":1},
+{"id":"b6982016_2512617","laser":true,"sikker":true,"lat":69.820165,"lng":25.126173,"h":1.7,"a":4,"l":10,"n":-843,"nr":158,"v":160,"to":0},
+{"id":"b6981749_2503352","laser":true,"sikker":true,"lat":69.817488,"lng":25.033525,"h":1.7,"a":3,"l":10,"n":-842,"nr":159,"v":1050,"to":0},
+{"id":"b6984028_2509192","laser":true,"sikker":true,"lat":69.840276,"lng":25.091922,"h":1.7,"a":3,"l":8,"n":-841,"nr":160,"v":330,"to":0},
+{"id":"b6982591_2512849","laser":true,"sikker":true,"lat":69.825913,"lng":25.128492,"h":1.7,"a":2,"l":10,"n":-840,"nr":161,"v":140,"to":1},
+{"id":"b6984836_2502499","laser":true,"sikker":true,"lat":69.848364,"lng":25.02499,"h":1.7,"a":2,"l":4,"n":-839,"nr":162,"v":1170,"to":1},
+{"id":"b6983998_2512511","laser":true,"sikker":true,"lat":69.839985,"lng":25.125114,"h":1.7,"a":4,"l":7,"n":-838,"nr":163,"v":420,"to":1},
+{"id":"b6985089_2511646","laser":true,"sikker":true,"lat":69.850889,"lng":25.116458,"h":1.7,"a":4,"l":15,"n":-837,"nr":164,"v":320,"to":1},
+{"id":"b6986548_2503157","laser":true,"sikker":true,"lat":69.865482,"lng":25.031569,"h":1.7,"a":5,"l":24,"n":-836,"nr":165,"v":310,"to":1},
+{"id":"b6986816_2501540","laser":true,"sikker":true,"lat":69.868164,"lng":25.015401,"h":1.7,"a":5,"l":20,"n":-835,"nr":166,"v":940,"to":1},
+{"id":"b6983253_2515286","laser":true,"sikker":true,"lat":69.832534,"lng":25.152864,"h":1.7,"a":3,"l":4,"n":-834,"nr":167,"v":40,"to":0},
+{"id":"b6985303_2510919","laser":true,"sikker":true,"lat":69.853027,"lng":25.109195,"h":1.6,"a":2,"l":25,"n":-833,"nr":168,"v":240,"to":1},
+{"id":"b6984494_2510379","laser":true,"sikker":true,"lat":69.844944,"lng":25.103794,"h":1.6,"a":5,"l":9,"n":-832,"nr":169,"v":630,"to":1},
+{"id":"b6985489_2506590","laser":true,"sikker":true,"lat":69.854893,"lng":25.065897,"h":1.6,"a":9,"l":7,"n":-831,"nr":170,"v":450,"to":1},
+{"id":"b6986693_2502542","laser":true,"sikker":true,"lat":69.866927,"lng":25.025421,"h":1.6,"a":2,"l":24,"n":-830,"nr":171,"v":540,"to":1},
+{"id":"b6998737_2495863","laser":true,"sikker":true,"lat":69.987373,"lng":24.958625,"h":1.6,"a":4,"l":11,"n":-829,"nr":172,"v":140,"to":1},
+{"id":"b6982135_2503679","laser":true,"sikker":true,"lat":69.821346,"lng":25.036789,"h":1.6,"a":2,"l":9,"n":-828,"nr":173,"v":610,"to":0},
+{"id":"b6984177_2511719","laser":true,"sikker":true,"lat":69.841775,"lng":25.117195,"h":1.6,"a":7,"l":13,"n":-827,"nr":174,"v":480,"to":1},
+{"id":"b6981420_2504827","laser":true,"sikker":true,"lat":69.814199,"lng":25.04827,"h":1.6,"a":3,"l":5,"n":-826,"nr":175,"v":1410,"to":0},
+{"id":"b6985827_2505874","laser":true,"sikker":true,"lat":69.858268,"lng":25.058737,"h":1.6,"a":2,"l":18,"n":-825,"nr":176,"v":340,"to":1},
+{"id":"b6986527_2508682","laser":true,"sikker":true,"lat":69.865268,"lng":25.086823,"h":1.6,"a":5,"l":10,"n":-824,"nr":177,"v":640,"to":1},
+{"id":"b6981351_2504368","laser":true,"sikker":true,"lat":69.81351,"lng":25.043682,"h":1.6,"a":7,"l":15,"n":-823,"nr":178,"v":1470,"to":0},
+{"id":"b6987665_2507459","laser":true,"sikker":true,"lat":69.876646,"lng":25.074588,"h":1.6,"a":1,"l":1,"n":-822,"nr":179,"v":870,"to":1},
+{"id":"b6984267_2500589","laser":true,"sikker":true,"lat":69.842672,"lng":25.005892,"h":1.6,"a":2,"l":6,"n":-821,"nr":180,"v":1640,"to":0},
+{"id":"b6982606_2503089","laser":true,"sikker":true,"lat":69.826062,"lng":25.030886,"h":1.6,"a":8,"l":8,"n":-820,"nr":181,"v":170,"to":0},
+{"id":"b6988469_2504988","laser":true,"sikker":true,"lat":69.884686,"lng":25.049878,"h":1.6,"a":1,"l":16,"n":-819,"nr":182,"v":620,"to":1},
+{"id":"b6984924_2508168","laser":true,"sikker":true,"lat":69.849244,"lng":25.08168,"h":1.6,"a":1,"l":6,"n":-818,"nr":183,"v":420,"to":1},
+{"id":"b6981573_2501403","laser":true,"sikker":true,"lat":69.815726,"lng":25.014028,"h":1.6,"a":6,"l":12,"n":-817,"nr":184,"v":1460,"to":0},
+{"id":"b6989928_2513049","laser":true,"sikker":true,"lat":69.899282,"lng":25.130487,"h":1.6,"a":12,"l":22,"n":-816,"nr":185,"v":1000,"to":1},
+{"id":"b6983231_2500268","laser":true,"sikker":true,"lat":69.832306,"lng":25.002677,"h":1.6,"a":3,"l":6,"n":-815,"nr":186,"v":810,"to":0},
+{"id":"b6982372_2511362","laser":true,"sikker":true,"lat":69.823723,"lng":25.11362,"h":1.6,"a":3,"l":6,"n":-814,"nr":187,"v":10,"to":0},
+{"id":"b6987508_2503569","laser":true,"sikker":true,"lat":69.87508,"lng":25.03569,"h":1.6,"a":5,"l":8,"n":-813,"nr":188,"v":80,"to":1},
+{"id":"b6984398_2508237","laser":true,"sikker":true,"lat":69.843981,"lng":25.082367,"h":1.6,"a":6,"l":16,"n":-812,"nr":189,"v":120,"to":1},
+{"id":"b6985846_2505833","laser":true,"sikker":true,"lat":69.858462,"lng":25.058327,"h":1.5,"a":7,"l":15,"n":-811,"nr":190,"v":320,"to":1},
+{"id":"b6984435_2508434","laser":true,"sikker":true,"lat":69.844353,"lng":25.084337,"h":1.5,"a":7,"l":3,"n":-810,"nr":191,"v":210,"to":1},
+{"id":"b6985953_2501123","laser":true,"sikker":true,"lat":69.859534,"lng":25.011231,"h":1.5,"a":2,"l":14,"n":-809,"nr":192,"v":1270,"to":1},
+{"id":"b6986021_2508643","laser":true,"sikker":true,"lat":69.860214,"lng":25.086428,"h":1.5,"a":1,"l":8,"n":-808,"nr":193,"v":150,"to":1},
+{"id":"b6983856_2510679","laser":true,"sikker":true,"lat":69.838564,"lng":25.106786,"h":1.5,"a":2,"l":15,"n":-807,"nr":194,"v":390,"to":0},
+{"id":"b6982727_2509869","laser":true,"sikker":true,"lat":69.827271,"lng":25.098694,"h":1.5,"a":6,"l":22,"n":-806,"nr":195,"v":460,"to":0},
+{"id":"b6987401_2500811","laser":true,"sikker":true,"lat":69.87401,"lng":25.008106,"h":1.5,"a":6,"l":15,"n":-805,"nr":196,"v":820,"to":1},
+{"id":"b6986507_2508188","laser":true,"sikker":true,"lat":69.865073,"lng":25.081875,"h":1.5,"a":4,"l":19,"n":-804,"nr":197,"v":530,"to":1},
+{"id":"b6982159_2502292","laser":true,"sikker":true,"lat":69.82159,"lng":25.022918,"h":1.5,"a":2,"l":13,"n":-803,"nr":198,"v":730,"to":0},
+{"id":"b6988110_2509771","laser":true,"sikker":true,"lat":69.8811,"lng":25.097706,"h":1.5,"a":8,"l":13,"n":-802,"nr":199,"v":810,"to":1},
+{"id":"b6985194_2511143","laser":true,"sikker":true,"lat":69.851943,"lng":25.11143,"h":1.5,"a":3,"l":9,"n":-801,"nr":200,"v":170,"to":1},
+{"id":"b6982643_2514149","laser":true,"sikker":true,"lat":69.82643,"lng":25.141495,"h":1.5,"a":4,"l":8,"n":-800,"nr":201,"v":190,"to":1},
+{"id":"b6984949_2501453","laser":true,"sikker":true,"lat":69.849494,"lng":25.014532,"h":1.5,"a":4,"l":10,"n":-799,"nr":202,"v":1500,"to":1},
+{"id":"b6982951_2506712","laser":true,"sikker":true,"lat":69.82951,"lng":25.067121,"h":1.5,"a":2,"l":6,"n":-798,"nr":203,"v":120,"to":0},
+{"id":"b6988506_2509303","laser":true,"sikker":true,"lat":69.885063,"lng":25.09303,"h":1.5,"a":2,"l":10,"n":-797,"nr":204,"v":530,"to":1},
+{"id":"b6988211_2511963","laser":true,"sikker":true,"lat":69.88211,"lng":25.119634,"h":1.5,"a":4,"l":9,"n":-796,"nr":205,"v":1570,"to":1},
+{"id":"b6987257_2512888","laser":true,"sikker":true,"lat":69.872569,"lng":25.128881,"h":1.4,"a":2,"l":1,"n":-795,"nr":206,"v":2140,"to":1},
+{"id":"b6983354_2509496","laser":true,"sikker":true,"lat":69.833535,"lng":25.094963,"h":1.4,"a":5,"l":23,"n":-794,"nr":207,"v":130,"to":1},
+{"id":"b6984385_2509599","laser":true,"sikker":true,"lat":69.843852,"lng":25.095993,"h":1.4,"a":2,"l":7,"n":-793,"nr":208,"v":630,"to":1},
+{"id":"b6985893_2502107","laser":true,"sikker":true,"lat":69.858933,"lng":25.021074,"h":1.4,"a":2,"l":10,"n":-792,"nr":209,"v":980,"to":1},
+{"id":"b6985394_2508498","laser":true,"sikker":true,"lat":69.853939,"lng":25.084982,"h":1.4,"a":2,"l":15,"n":-791,"nr":210,"v":470,"to":1},
+{"id":"b6985473_2507137","laser":true,"sikker":true,"lat":69.854732,"lng":25.071373,"h":1.4,"a":4,"l":17,"n":-790,"nr":211,"v":380,"to":1},
+{"id":"b6986825_2501367","laser":true,"sikker":true,"lat":69.868247,"lng":25.013673,"h":1.4,"a":4,"l":12,"n":-789,"nr":212,"v":990,"to":1},
+{"id":"b6984822_2508608","laser":true,"sikker":true,"lat":69.848216,"lng":25.086077,"h":1.4,"a":4,"l":20,"n":-788,"nr":213,"v":480,"to":1},
+{"id":"b6988451_2507073","laser":true,"sikker":true,"lat":69.884506,"lng":25.07073,"h":1.4,"a":3,"l":12,"n":-787,"nr":214,"v":180,"to":1},
+{"id":"b6986832_2501626","laser":true,"sikker":true,"lat":69.868319,"lng":25.016257,"h":1.4,"a":6,"l":10,"n":-786,"nr":215,"v":900,"to":1},
+{"id":"b6986102_2505551","laser":true,"sikker":true,"lat":69.861023,"lng":25.055506,"h":1.4,"a":4,"l":12,"n":-785,"nr":216,"v":160,"to":1},
+{"id":"b6987771_2500062","laser":true,"sikker":true,"lat":69.877708,"lng":25.000616,"h":1.4,"a":2,"l":4,"n":-784,"nr":217,"v":770,"to":1},
+{"id":"b6986126_2514957","laser":true,"sikker":true,"lat":69.861256,"lng":25.149571,"h":1.4,"a":8,"l":9,"n":-783,"nr":218,"v":1940,"to":1},
+{"id":"b6984330_2508336","laser":true,"sikker":true,"lat":69.843304,"lng":25.083357,"h":1.4,"a":6,"l":17,"n":-782,"nr":219,"v":140,"to":1},
+{"id":"b6986159_2500430","laser":true,"sikker":true,"lat":69.861594,"lng":25.004296,"h":1.4,"a":2,"l":6,"n":-781,"nr":220,"v":1430,"to":1},
+{"id":"b6987127_2504877","laser":true,"sikker":true,"lat":69.871267,"lng":25.048773,"h":1.4,"a":4,"l":4,"n":-780,"nr":221,"v":150,"to":1},
+{"id":"b6986982_2505586","laser":true,"sikker":true,"lat":69.86982,"lng":25.055857,"h":1.4,"a":4,"l":13,"n":-779,"nr":222,"v":90,"to":1},
+{"id":"b6984255_2509578","laser":true,"sikker":false,"lat":69.842553,"lng":25.095781,"h":4.8,"a":39,"l":13,"n":1222,"nr":223,"v":580,"to":1},
+{"id":"b6997504_2493123","laser":true,"sikker":false,"lat":69.975043,"lng":24.931235,"h":4.6,"a":20,"l":9,"n":1223,"nr":224,"v":190,"to":0},
+{"id":"b6994108_2500060","laser":true,"sikker":false,"lat":69.941075,"lng":25.000595,"h":4.5,"a":20,"l":26,"n":1224,"nr":225,"v":1110,"to":1},
+{"id":"b6991894_2495554","laser":true,"sikker":false,"lat":69.918936,"lng":24.955539,"h":4.5,"a":34,"l":13,"n":1225,"nr":226,"v":940,"to":1},
+{"id":"b6986890_2501380","laser":true,"sikker":false,"lat":69.868899,"lng":25.013798,"h":3.9,"a":2,"l":24,"n":1226,"nr":227,"v":950,"to":1},
+{"id":"b6991958_2495336","laser":true,"sikker":false,"lat":69.919575,"lng":24.953356,"h":3.7,"a":13,"l":22,"n":1227,"nr":228,"v":1030,"to":1},
+{"id":"b6997261_2493100","laser":true,"sikker":false,"lat":69.97261,"lng":24.931001,"h":3.7,"a":19,"l":25,"n":1228,"nr":229,"v":170,"to":0},
+{"id":"b6992425_2494917","laser":true,"sikker":false,"lat":69.924252,"lng":24.94917,"h":3.7,"a":4,"l":5,"n":1229,"nr":230,"v":1240,"to":1},
+{"id":"b6991888_2495575","laser":true,"sikker":false,"lat":69.918879,"lng":24.955751,"h":3.6,"a":31,"l":13,"n":1230,"nr":231,"v":930,"to":1},
+{"id":"b6996100_2489108","laser":true,"sikker":false,"lat":69.961001,"lng":24.891081,"h":3.6,"a":41,"l":14,"n":1231,"nr":232,"v":1290,"to":0},
+{"id":"b6993125_2498970","laser":true,"sikker":false,"lat":69.931253,"lng":24.9897,"h":3.6,"a":8,"l":2,"n":1232,"nr":233,"v":380,"to":1},
+{"id":"b6995092_2489527","laser":true,"sikker":false,"lat":69.950923,"lng":24.895275,"h":3.3,"a":12,"l":26,"n":1233,"nr":234,"v":980,"to":0},
+{"id":"b6983249_2507113","laser":true,"sikker":false,"lat":69.832488,"lng":25.071126,"h":3.2,"a":8,"l":1,"n":1234,"nr":235,"v":30,"to":0},
+{"id":"b6994103_2500070","laser":true,"sikker":false,"lat":69.941028,"lng":25.000702,"h":3.1,"a":10,"l":22,"n":1235,"nr":236,"v":1110,"to":1},
+{"id":"b6986882_2501142","laser":true,"sikker":false,"lat":69.868825,"lng":25.01142,"h":3.0,"a":6,"l":22,"n":1236,"nr":237,"v":1030,"to":1},
+{"id":"b6994099_2500044","laser":true,"sikker":false,"lat":69.940988,"lng":25.000437,"h":2.9,"a":4,"l":18,"n":1237,"nr":238,"v":1100,"to":1},
+{"id":"b6997143_2498324","laser":true,"sikker":false,"lat":69.971426,"lng":24.983236,"h":2.9,"a":14,"l":10,"n":1238,"nr":239,"v":460,"to":0},
+{"id":"b6987460_2512628","laser":true,"sikker":false,"lat":69.874597,"lng":25.126279,"h":2.8,"a":5,"l":7,"n":1239,"nr":240,"v":2120,"to":1},
+{"id":"b6989011_2502152","laser":true,"sikker":false,"lat":69.890105,"lng":25.021521,"h":2.8,"a":1,"l":21,"n":1240,"nr":241,"v":80,"to":1},
+{"id":"b6994933_2497790","laser":true,"sikker":false,"lat":69.949327,"lng":24.977898,"h":2.8,"a":3,"l":5,"n":1241,"nr":242,"v":530,"to":0},
+{"id":"b6985827_2505949","laser":true,"sikker":false,"lat":69.85827,"lng":25.059492,"h":2.7,"a":4,"l":9,"n":1242,"nr":243,"v":360,"to":1},
+{"id":"b6985184_2511152","laser":true,"sikker":false,"lat":69.851836,"lng":25.111524,"h":2.7,"a":2,"l":27,"n":1243,"nr":244,"v":170,"to":1},
+{"id":"b6986933_2514222","laser":true,"sikker":false,"lat":69.869334,"lng":25.142218,"h":2.6,"a":1,"l":15,"n":1244,"nr":245,"v":2270,"to":1},
+{"id":"b6996085_2489225","laser":true,"sikker":false,"lat":69.96085,"lng":24.892246,"h":2.6,"a":1,"l":4,"n":1245,"nr":246,"v":1240,"to":0},
+{"id":"b6986951_2501328","laser":true,"sikker":false,"lat":69.869506,"lng":25.013284,"h":2.6,"a":2,"l":27,"n":1246,"nr":247,"v":930,"to":1},
+{"id":"b6996187_2491562","laser":true,"sikker":false,"lat":69.961867,"lng":24.915615,"h":2.5,"a":2,"l":12,"n":1247,"nr":248,"v":370,"to":0},
+{"id":"b6996323_2492589","laser":true,"sikker":false,"lat":69.963232,"lng":24.925893,"h":2.5,"a":1,"l":20,"n":1248,"nr":249,"v":40,"to":0},
+{"id":"b6998268_2490377","laser":true,"sikker":false,"lat":69.982685,"lng":24.903767,"h":2.5,"a":9,"l":10,"n":1249,"nr":250,"v":1100,"to":0},
+{"id":"b6987884_2509027","laser":true,"sikker":false,"lat":69.878844,"lng":25.090269,"h":2.5,"a":2,"l":16,"n":1250,"nr":251,"v":760,"to":1},
+{"id":"b6987336_2511324","laser":true,"sikker":false,"lat":69.873358,"lng":25.113238,"h":2.5,"a":4,"l":18,"n":1251,"nr":252,"v":1800,"to":1},
+{"id":"b6985275_2500461","laser":true,"sikker":false,"lat":69.852754,"lng":25.004614,"h":2.5,"a":6,"l":18,"n":1252,"nr":253,"v":1770,"to":1},
+{"id":"b6989022_2502109","laser":true,"sikker":false,"lat":69.890217,"lng":25.021091,"h":2.4,"a":1,"l":13,"n":1253,"nr":254,"v":70,"to":1},
+{"id":"b6984562_2509639","laser":true,"sikker":false,"lat":69.84562,"lng":25.096387,"h":2.4,"a":7,"l":10,"n":1254,"nr":255,"v":690,"to":1},
+{"id":"b6984370_2510945","laser":true,"sikker":false,"lat":69.8437,"lng":25.109454,"h":2.4,"a":18,"l":12,"n":1255,"nr":256,"v":550,"to":1},
+{"id":"b6996739_2491500","laser":true,"sikker":false,"lat":69.96739,"lng":24.914998,"h":2.3,"a":4,"l":6,"n":1256,"nr":257,"v":510,"to":0},
+{"id":"b6996021_2489618","laser":true,"sikker":false,"lat":69.960209,"lng":24.896184,"h":2.3,"a":10,"l":6,"n":1257,"nr":258,"v":1080,"to":0},
+{"id":"b6995858_2490308","laser":true,"sikker":false,"lat":69.958581,"lng":24.903078,"h":2.3,"a":15,"l":9,"n":1258,"nr":259,"v":800,"to":0},
+{"id":"b6994168_2497601","laser":true,"sikker":false,"lat":69.941685,"lng":24.976011,"h":2.3,"a":12,"l":23,"n":1259,"nr":260,"v":290,"to":1},
+{"id":"b6996450_2487719","laser":true,"sikker":false,"lat":69.964496,"lng":24.877189,"h":2.3,"a":12,"l":7,"n":1260,"nr":261,"v":1860,"to":0},
+{"id":"b6994701_2499227","laser":true,"sikker":false,"lat":69.947005,"lng":24.992273,"h":2.2,"a":22,"l":8,"n":1261,"nr":262,"v":1110,"to":0},
+{"id":"b6985885_2504331","laser":true,"sikker":false,"lat":69.858845,"lng":25.043312,"h":2.2,"a":4,"l":22,"n":1262,"nr":263,"v":140,"to":1},
+{"id":"b6982615_2512810","laser":true,"sikker":false,"lat":69.826146,"lng":25.128095,"h":2.2,"a":2,"l":7,"n":1263,"nr":264,"v":130,"to":1},
+{"id":"b6986853_2501588","laser":true,"sikker":false,"lat":69.868534,"lng":25.015885,"h":2.2,"a":2,"l":14,"n":1264,"nr":265,"v":900,"to":1},
+{"id":"b6995993_2489719","laser":true,"sikker":false,"lat":69.95993,"lng":24.897192,"h":2.2,"a":4,"l":5,"n":1265,"nr":266,"v":1040,"to":0},
+{"id":"b6985474_2507995","laser":true,"sikker":false,"lat":69.854737,"lng":25.07995,"h":2.1,"a":10,"l":17,"n":1266,"nr":267,"v":490,"to":1},
+{"id":"b6987202_2500048","laser":true,"sikker":false,"lat":69.872016,"lng":25.000482,"h":2.1,"a":4,"l":23,"n":1267,"nr":268,"v":1190,"to":1},
+{"id":"b6994733_2497146","laser":true,"sikker":false,"lat":69.947325,"lng":24.971456,"h":2.1,"a":4,"l":9,"n":1268,"nr":269,"v":410,"to":0},
+{"id":"b6994558_2497348","laser":true,"sikker":false,"lat":69.945575,"lng":24.973476,"h":2.1,"a":9,"l":17,"n":1269,"nr":270,"v":410,"to":0},
+{"id":"b6993545_2498107","laser":true,"sikker":false,"lat":69.935448,"lng":24.981072,"h":2.1,"a":2,"l":25,"n":1270,"nr":271,"v":210,"to":1},
+{"id":"b6993084_2498973","laser":true,"sikker":false,"lat":69.930841,"lng":24.989725,"h":2.1,"a":3,"l":22,"n":1271,"nr":272,"v":360,"to":1},
+{"id":"b6984301_2513295","laser":true,"sikker":false,"lat":69.843011,"lng":25.13295,"h":2.1,"a":6,"l":3,"n":1272,"nr":273,"v":50,"to":1},
+{"id":"b6997196_2498337","laser":true,"sikker":false,"lat":69.971964,"lng":24.983366,"h":2.1,"a":3,"l":17,"n":1273,"nr":274,"v":430,"to":0},
+{"id":"b6998464_2488945","laser":true,"sikker":false,"lat":69.984644,"lng":24.889455,"h":2.1,"a":2,"l":25,"n":1274,"nr":275,"v":1520,"to":0},
+{"id":"b6984092_2508094","laser":true,"sikker":false,"lat":69.840917,"lng":25.080937,"h":2.1,"a":8,"l":6,"n":1275,"nr":276,"v":100,"to":1},
+{"id":"b6986878_2501198","laser":true,"sikker":false,"lat":69.868775,"lng":25.01198,"h":2.0,"a":4,"l":25,"n":1276,"nr":277,"v":1020,"to":1},
+{"id":"b6985184_2511190","laser":true,"sikker":false,"lat":69.851843,"lng":25.1119,"h":2.0,"a":5,"l":13,"n":1277,"nr":278,"v":180,"to":1},
+{"id":"b6986972_2501074","laser":true,"sikker":false,"lat":69.869719,"lng":25.010738,"h":2.0,"a":1,"l":21,"n":1278,"nr":279,"v":1000,"to":1},
+{"id":"b6993712_2499763","laser":true,"sikker":false,"lat":69.937116,"lng":24.997629,"h":2.0,"a":6,"l":26,"n":1279,"nr":280,"v":870,"to":1},
+{"id":"b6999628_2495481","laser":true,"sikker":false,"lat":69.996283,"lng":24.954813,"h":2.0,"a":2,"l":12,"n":1280,"nr":281,"v":150,"to":1},
+{"id":"b6986823_2501388","laser":true,"sikker":false,"lat":69.868233,"lng":25.013881,"h":2.0,"a":6,"l":13,"n":1281,"nr":282,"v":990,"to":1},
+{"id":"b6995951_2491919","laser":true,"sikker":false,"lat":69.959511,"lng":24.919193,"h":2.0,"a":4,"l":11,"n":1282,"nr":283,"v":210,"to":0},
+{"id":"b6993414_2499759","laser":true,"sikker":false,"lat":69.934142,"lng":24.997595,"h":2.0,"a":5,"l":28,"n":1283,"nr":284,"v":780,"to":1},
+{"id":"b6986832_2501363","laser":true,"sikker":false,"lat":69.868322,"lng":25.013627,"h":2.0,"a":3,"l":12,"n":1284,"nr":285,"v":990,"to":1},
+{"id":"b6985447_2501801","laser":true,"sikker":false,"lat":69.854472,"lng":25.018012,"h":1.9,"a":2,"l":16,"n":1285,"nr":286,"v":1220,"to":1},
+{"id":"b6984748_2515154","laser":true,"sikker":false,"lat":69.847483,"lng":25.151536,"h":1.9,"a":2,"l":12,"n":1286,"nr":287,"v":870,"to":1},
+{"id":"b6988067_2510153","laser":true,"sikker":false,"lat":69.88067,"lng":25.101531,"h":1.9,"a":10,"l":7,"n":1287,"nr":288,"v":960,"to":1},
+{"id":"b6981891_2502648","laser":true,"sikker":false,"lat":69.818911,"lng":25.026477,"h":1.9,"a":5,"l":14,"n":1288,"nr":289,"v":980,"to":0},
+{"id":"b6988275_2502410","laser":true,"sikker":false,"lat":69.882749,"lng":25.024102,"h":1.9,"a":6,"l":11,"n":1289,"nr":290,"v":50,"to":1},
+{"id":"b6983216_2509639","laser":true,"sikker":false,"lat":69.832164,"lng":25.096393,"h":1.9,"a":4,"l":19,"n":1290,"nr":291,"v":210,"to":1},
+{"id":"b6987542_2499798","laser":true,"sikker":false,"lat":69.875422,"lng":24.997982,"h":1.9,"a":5,"l":15,"n":1291,"nr":292,"v":880,"to":1},
+{"id":"b6986890_2502098","laser":true,"sikker":false,"lat":69.868905,"lng":25.020984,"h":1.9,"a":2,"l":25,"n":1292,"nr":293,"v":720,"to":1},
+{"id":"b6985782_2505411","laser":true,"sikker":false,"lat":69.857817,"lng":25.054106,"h":1.9,"a":17,"l":2,"n":1293,"nr":294,"v":160,"to":1},
+{"id":"b6993172_2498891","laser":true,"sikker":false,"lat":69.931722,"lng":24.988906,"h":1.9,"a":1,"l":12,"n":1294,"nr":295,"v":380,"to":1},
+{"id":"b6987625_2506932","laser":true,"sikker":false,"lat":69.876252,"lng":25.069322,"h":1.9,"a":7,"l":7,"n":1295,"nr":296,"v":780,"to":1},
+{"id":"b6985858_2506319","laser":true,"sikker":false,"lat":69.858581,"lng":25.063189,"h":1.9,"a":4,"l":28,"n":1296,"nr":297,"v":320,"to":1},
+{"id":"b6985197_2508240","laser":true,"sikker":false,"lat":69.851967,"lng":25.082399,"h":1.9,"a":4,"l":27,"n":1297,"nr":298,"v":430,"to":1},
+{"id":"b6985073_2506569","laser":true,"sikker":false,"lat":69.850733,"lng":25.065693,"h":1.8,"a":5,"l":10,"n":1298,"nr":299,"v":100,"to":1},
+{"id":"b6986940_2501354","laser":true,"sikker":false,"lat":69.869398,"lng":25.013538,"h":1.8,"a":4,"l":25,"n":1299,"nr":300,"v":930,"to":1},
+{"id":"b6998271_2490401","laser":true,"sikker":false,"lat":69.982707,"lng":24.904012,"h":1.8,"a":4,"l":14,"n":1300,"nr":301,"v":1090,"to":0},
+{"id":"b6988769_2513278","laser":true,"sikker":false,"lat":69.88769,"lng":25.13278,"h":1.8,"a":6,"l":14,"n":1301,"nr":302,"v":1670,"to":1},
+{"id":"b6984211_2514121","laser":true,"sikker":false,"lat":69.842114,"lng":25.141207,"h":1.8,"a":10,"l":14,"n":1302,"nr":303,"v":170,"to":1},
+{"id":"b6993824_2499044","laser":true,"sikker":false,"lat":69.938244,"lng":24.990441,"h":1.8,"a":4,"l":23,"n":1303,"nr":304,"v":650,"to":1},
+{"id":"b6984800_2508568","laser":true,"sikker":false,"lat":69.848002,"lng":25.085679,"h":1.8,"a":4,"l":11,"n":1304,"nr":305,"v":460,"to":1},
+{"id":"b6986484_2503188","laser":true,"sikker":false,"lat":69.864843,"lng":25.031878,"h":1.8,"a":2,"l":5,"n":1305,"nr":306,"v":320,"to":1},
+{"id":"b6994523_2499598","laser":true,"sikker":false,"lat":69.945226,"lng":24.995983,"h":1.8,"a":4,"l":18,"n":1306,"nr":307,"v":1150,"to":0},
+{"id":"b6994390_2500104","laser":true,"sikker":false,"lat":69.943899,"lng":25.00104,"h":1.8,"a":4,"l":14,"n":1307,"nr":308,"v":1270,"to":0},
+{"id":"b6986943_2501233","laser":true,"sikker":false,"lat":69.869432,"lng":25.01233,"h":1.8,"a":4,"l":27,"n":1308,"nr":309,"v":960,"to":1},
+{"id":"b6996015_2489631","laser":true,"sikker":false,"lat":69.960146,"lng":24.896312,"h":1.8,"a":4,"l":6,"n":1309,"nr":310,"v":1080,"to":0},
+{"id":"b6997055_2493347","laser":true,"sikker":false,"lat":69.970549,"lng":24.933466,"h":1.8,"a":3,"l":23,"n":1310,"nr":311,"v":190,"to":1},
+{"id":"b6988812_2502286","laser":true,"sikker":false,"lat":69.888121,"lng":25.022862,"h":1.8,"a":6,"l":12,"n":1311,"nr":312,"v":70,"to":1},
+{"id":"b6988031_2504978","laser":true,"sikker":false,"lat":69.880311,"lng":25.049776,"h":1.8,"a":2,"l":12,"n":1312,"nr":313,"v":600,"to":1},
+{"id":"b6990496_2503025","laser":true,"sikker":false,"lat":69.904962,"lng":25.03025,"h":1.8,"a":2,"l":5,"n":1313,"nr":314,"v":40,"to":1},
+{"id":"b6990100_2503728","laser":true,"sikker":false,"lat":69.900995,"lng":25.037285,"h":1.8,"a":2,"l":7,"n":1314,"nr":315,"v":170,"to":1},
+{"id":"b6985764_2504839","laser":true,"sikker":false,"lat":69.857637,"lng":25.048387,"h":1.7,"a":4,"l":13,"n":1315,"nr":316,"v":40,"to":1},
+{"id":"b6982395_2513730","laser":true,"sikker":false,"lat":69.823951,"lng":25.137301,"h":1.7,"a":2,"l":10,"n":1316,"nr":317,"v":380,"to":1},
+{"id":"b6993823_2498984","laser":true,"sikker":false,"lat":69.938225,"lng":24.989843,"h":1.7,"a":2,"l":26,"n":1317,"nr":318,"v":630,"to":1},
+{"id":"b6985608_2508561","laser":true,"sikker":false,"lat":69.856077,"lng":25.085606,"h":1.7,"a":6,"l":8,"n":1318,"nr":319,"v":240,"to":1},
+{"id":"b6991853_2495547","laser":true,"sikker":false,"lat":69.918528,"lng":24.955472,"h":1.7,"a":8,"l":23,"n":1319,"nr":320,"v":940,"to":1},
+{"id":"b6992012_2495582","laser":true,"sikker":false,"lat":69.920124,"lng":24.955817,"h":1.7,"a":4,"l":0,"n":1320,"nr":321,"v":940,"to":1},
+{"id":"b6986859_2501607","laser":true,"sikker":false,"lat":69.86859,"lng":25.016067,"h":1.7,"a":2,"l":15,"n":1321,"nr":322,"v":900,"to":1},
+{"id":"b6994169_2497186","laser":true,"sikker":false,"lat":69.941688,"lng":24.971855,"h":1.7,"a":10,"l":20,"n":1322,"nr":323,"v":150,"to":1},
+{"id":"b6984043_2510962","laser":true,"sikker":false,"lat":69.840432,"lng":25.109618,"h":1.7,"a":2,"l":21,"n":1323,"nr":324,"v":620,"to":1},
+{"id":"b6989401_2509943","laser":true,"sikker":false,"lat":69.894008,"lng":25.099425,"h":1.7,"a":1,"l":24,"n":1324,"nr":325,"v":280,"to":1},
+{"id":"b6991990_2495453","laser":true,"sikker":false,"lat":69.919899,"lng":24.954533,"h":1.7,"a":2,"l":15,"n":1325,"nr":326,"v":990,"to":1},
+{"id":"b6991769_2495635","laser":true,"sikker":false,"lat":69.91769,"lng":24.956346,"h":1.7,"a":8,"l":9,"n":1326,"nr":327,"v":910,"to":1},
+{"id":"b6994593_2497441","laser":true,"sikker":false,"lat":69.945934,"lng":24.974415,"h":1.7,"a":3,"l":3,"n":1327,"nr":328,"v":470,"to":0},
+{"id":"b6984901_2500375","laser":true,"sikker":false,"lat":69.849006,"lng":25.003748,"h":1.7,"a":4,"l":18,"n":1328,"nr":329,"v":1910,"to":1},
+{"id":"b6986058_2502999","laser":true,"sikker":false,"lat":69.860582,"lng":25.02999,"h":1.7,"a":1,"l":21,"n":1329,"nr":330,"v":600,"to":1},
+{"id":"b6987503_2503679","laser":true,"sikker":false,"lat":69.875033,"lng":25.036793,"h":1.6,"a":10,"l":4,"n":1330,"nr":331,"v":90,"to":1},
+{"id":"b6995997_2489691","laser":true,"sikker":false,"lat":69.959974,"lng":24.896907,"h":1.6,"a":4,"l":4,"n":1331,"nr":332,"v":1050,"to":0},
+{"id":"b6997447_2490632","laser":true,"sikker":false,"lat":69.974471,"lng":24.906322,"h":1.6,"a":4,"l":26,"n":1332,"nr":333,"v":940,"to":0},
+{"id":"b6996661_2491200","laser":true,"sikker":false,"lat":69.966611,"lng":24.911998,"h":1.6,"a":5,"l":21,"n":1333,"nr":334,"v":580,"to":0},
+{"id":"b6994098_2500817","laser":true,"sikker":false,"lat":69.940976,"lng":25.008171,"h":1.6,"a":14,"l":3,"n":1334,"nr":335,"v":1380,"to":1},
+{"id":"b6984864_2508199","laser":true,"sikker":false,"lat":69.84864,"lng":25.081994,"h":1.6,"a":3,"l":6,"n":1335,"nr":336,"v":400,"to":1},
+{"id":"b6982618_2512843","laser":true,"sikker":false,"lat":69.826177,"lng":25.128431,"h":1.6,"a":4,"l":8,"n":1336,"nr":337,"v":140,"to":1},
+{"id":"b6994391_2497033","laser":true,"sikker":false,"lat":69.943909,"lng":24.970326,"h":1.6,"a":2,"l":20,"n":1337,"nr":338,"v":200,"to":0},
+{"id":"b6994207_2500881","laser":true,"sikker":false,"lat":69.94207,"lng":25.008808,"h":1.6,"a":12,"l":14,"n":1338,"nr":339,"v":1440,"to":1},
+{"id":"b6986023_2502693","laser":true,"sikker":false,"lat":69.860235,"lng":25.026929,"h":1.6,"a":4,"l":17,"n":1339,"nr":340,"v":710,"to":1},
+{"id":"b6988025_2512254","laser":true,"sikker":false,"lat":69.880247,"lng":25.122539,"h":1.6,"a":5,"l":20,"n":1340,"nr":341,"v":1740,"to":1},
+{"id":"b6993600_2494109","laser":true,"sikker":false,"lat":69.935995,"lng":24.941094,"h":1.6,"a":5,"l":21,"n":1341,"nr":342,"v":940,"to":0},
+{"id":"b6982120_2501830","laser":true,"sikker":false,"lat":69.821196,"lng":25.018296,"h":1.6,"a":4,"l":14,"n":1342,"nr":343,"v":840,"to":0},
+{"id":"b6985264_2510875","laser":true,"sikker":false,"lat":69.852643,"lng":25.108748,"h":1.6,"a":4,"l":4,"n":1343,"nr":344,"v":200,"to":1},
+{"id":"b6985744_2505644","laser":true,"sikker":false,"lat":69.857439,"lng":25.056441,"h":1.6,"a":4,"l":12,"n":1344,"nr":345,"v":250,"to":1},
+{"id":"b6996727_2498483","laser":true,"sikker":false,"lat":69.967274,"lng":24.984835,"h":1.6,"a":2,"l":6,"n":1345,"nr":346,"v":530,"to":0},
+{"id":"b6996394_2487934","laser":true,"sikker":false,"lat":69.96394,"lng":24.879336,"h":1.6,"a":6,"l":6,"n":1346,"nr":347,"v":1770,"to":0},
+{"id":"b6983327_2512666","laser":true,"sikker":false,"lat":69.833267,"lng":25.126664,"h":1.5,"a":2,"l":14,"n":1347,"nr":348,"v":70,"to":1},
+{"id":"b6995186_2496640","laser":true,"sikker":false,"lat":69.951863,"lng":24.966403,"h":1.5,"a":4,"l":21,"n":1348,"nr":349,"v":70,"to":1},
+{"id":"b6991337_2500392","laser":true,"sikker":false,"lat":69.913369,"lng":25.00392,"h":1.5,"a":2,"l":21,"n":1349,"nr":350,"v":320,"to":1},
+{"id":"b6993464_2494060","laser":true,"sikker":false,"lat":69.934639,"lng":24.940595,"h":1.5,"a":5,"l":18,"n":1350,"nr":351,"v":940,"to":0},
+{"id":"b6988957_2509511","laser":true,"sikker":false,"lat":69.88957,"lng":25.095111,"h":1.5,"a":2,"l":12,"n":1351,"nr":352,"v":450,"to":1},
+{"id":"b6986813_2506285","laser":true,"sikker":false,"lat":69.868127,"lng":25.062854,"h":1.5,"a":9,"l":19,"n":1352,"nr":353,"v":330,"to":1},
+{"id":"b6988942_2506924","laser":true,"sikker":false,"lat":69.889417,"lng":25.069238,"h":1.5,"a":2,"l":14,"n":1353,"nr":354,"v":50,"to":1},
+{"id":"b6994239_2500078","laser":true,"sikker":false,"lat":69.942391,"lng":25.000782,"h":1.5,"a":6,"l":14,"n":1354,"nr":355,"v":1180,"to":1},
+{"id":"b6983847_2499760","laser":true,"sikker":false,"lat":69.838467,"lng":24.997603,"h":1.5,"a":4,"l":7,"n":1355,"nr":356,"v":1400,"to":0},
+{"id":"b6986905_2502012","laser":true,"sikker":false,"lat":69.869051,"lng":25.020117,"h":1.5,"a":6,"l":27,"n":1356,"nr":357,"v":740,"to":1},
+{"id":"b6994527_2497685","laser":true,"sikker":false,"lat":69.945272,"lng":24.976845,"h":1.5,"a":8,"l":5,"n":1357,"nr":358,"v":500,"to":0},
+{"id":"b6989510_2513059","laser":true,"sikker":false,"lat":69.895102,"lng":25.130593,"h":1.5,"a":4,"l":18,"n":1358,"nr":359,"v":1110,"to":1},
+{"id":"b6987567_2499792","laser":true,"sikker":false,"lat":69.875672,"lng":24.997918,"h":1.5,"a":2,"l":9,"n":1359,"nr":360,"v":860,"to":1},
+{"id":"b7000015_2490719","laser":true,"sikker":false,"lat":70.000148,"lng":24.907188,"h":1.4,"a":4,"l":6,"n":1360,"nr":361,"v":660,"to":0},
+{"id":"b6994667_2499242","laser":true,"sikker":false,"lat":69.946667,"lng":24.992424,"h":1.4,"a":4,"l":20,"n":1361,"nr":362,"v":1100,"to":0},
+{"id":"b6989448_2503416","laser":true,"sikker":false,"lat":69.894484,"lng":25.034165,"h":1.4,"a":2,"l":15,"n":1362,"nr":363,"v":130,"to":1},
+{"id":"b6986481_2503201","laser":true,"sikker":false,"lat":69.864811,"lng":25.032007,"h":1.4,"a":4,"l":4,"n":1363,"nr":364,"v":310,"to":1},
+{"id":"b6986188_2503724","laser":true,"sikker":false,"lat":69.861884,"lng":25.037238,"h":1.4,"a":1,"l":8,"n":1364,"nr":365,"v":280,"to":1},
+{"id":"b6992205_2501986","laser":true,"sikker":false,"lat":69.922046,"lng":25.019864,"h":1.4,"a":2,"l":14,"n":1365,"nr":366,"v":740,"to":1},
+{"id":"b6988602_2504321","laser":true,"sikker":false,"lat":69.886024,"lng":25.043212,"h":1.4,"a":3,"l":12,"n":1366,"nr":367,"v":340,"to":1},
+{"id":"b6987197_2508168","laser":true,"sikker":false,"lat":69.871968,"lng":25.081676,"h":1.4,"a":5,"l":18,"n":1367,"nr":368,"v":1110,"to":1},
+{"id":"b6985172_2511202","laser":true,"sikker":false,"lat":69.851723,"lng":25.112021,"h":1.4,"a":4,"l":21,"n":1368,"nr":369,"v":170,"to":1}];
+const FOTO={"o":[[69.8735131,24.9770089],[69.9219025,25.061006]],"b":[["0_0",[[69.9163804,24.9770089],[69.9219025,24.9930921]]],["1_0",[[69.9163804,24.9930921],[69.9219025,25.0091753]]],["2_0",[[69.9163804,25.0091753],[69.9219025,25.0252585]]],["3_0",[[69.9163804,25.0252585],[69.9219025,25.0413418]]],["0_1",[[69.9108569,24.9770089],[69.9163804,24.9930921]]],["1_1",[[69.9108569,24.9930921],[69.9163804,25.0091753]]],["2_1",[[69.9108569,25.0091753],[69.9163804,25.0252585]]],["3_1",[[69.9108569,25.0252585],[69.9163804,25.0413418]]],["0_2",[[69.9053318,24.9770089],[69.9108569,24.9930921]]],["1_2",[[69.9053318,24.9930921],[69.9108569,25.0091753]]],["2_2",[[69.9053318,25.0091753],[69.9108569,25.0252585]]],["3_2",[[69.9053318,25.0252585],[69.9108569,25.0413418]]],["4_2",[[69.9053318,25.0413418],[69.9108569,25.057425]]],["0_3",[[69.8998054,24.9770089],[69.9053318,24.9930921]]],["1_3",[[69.8998054,24.9930921],[69.9053318,25.0091753]]],["2_3",[[69.8998054,25.0091753],[69.9053318,25.0252585]]],["3_3",[[69.8998054,25.0252585],[69.9053318,25.0413418]]],["4_3",[[69.8998054,25.0413418],[69.9053318,25.057425]]],["1_4",[[69.8942774,24.9930921],[69.8998054,25.0091753]]],["2_4",[[69.8942774,25.0091753],[69.8998054,25.0252585]]],["3_4",[[69.8942774,25.0252585],[69.8998054,25.0413418]]],["4_4",[[69.8942774,25.0413418],[69.8998054,25.057425]]],["1_5",[[69.888748,24.9930921],[69.8942774,25.0091753]]],["2_5",[[69.888748,25.0091753],[69.8942774,25.0252585]]],["3_5",[[69.888748,25.0252585],[69.8942774,25.0413418]]],["4_5",[[69.888748,25.0413418],[69.8942774,25.057425]]],["1_6",[[69.8832172,24.9930921],[69.888748,25.0091753]]],["2_6",[[69.8832172,25.0091753],[69.888748,25.0252585]]],["3_6",[[69.8832172,25.0252585],[69.888748,25.0413418]]],["4_6",[[69.8832172,25.0413418],[69.888748,25.057425]]],["1_7",[[69.8776849,24.9930921],[69.8832172,25.0091753]]],["2_7",[[69.8776849,25.0091753],[69.8832172,25.0252585]]],["3_7",[[69.8776849,25.0252585],[69.8832172,25.0413418]]],["4_7",[[69.8776849,25.0413418],[69.8832172,25.057425]]],["5_7",[[69.8776849,25.057425],[69.8832172,25.0609537]]],["1_8",[[69.8735167,24.9930921],[69.8776849,25.0091753]]],["2_8",[[69.8735167,25.0091753],[69.8776849,25.0252585]]],["3_8",[[69.8735167,25.0252585],[69.8776849,25.0413418]]],["4_8",[[69.8735167,25.0413418],[69.8776849,25.057425]]],["5_8",[[69.8735167,25.057425],[69.8776849,25.0609537]]]]};
 const RUTE=[[69.81203327285799, 24.996808412055127], [69.90626585693191, 25.153191587944868]],VID=[[69.81203327285799, 24.85345716748953], [70.0045333774325, 25.166223519269014]],
 BITER=[[0, 0, [[69.81203327285799, 24.996808412055127], [69.82552095438095, 25.035904206027563]]], [0, 1, [[69.82552095438095, 24.996808412055127], [69.839, 25.035904206027563]]], [0, 2, [[69.839, 24.996808412055127], [69.85247041449897, 25.035904206027563]]], [0, 3, [[69.85247041449897, 24.996808412055127], [69.86593220266067, 25.035904206027563]]], [0, 4, [[69.86593220266067, 24.996808412055127], [69.87938536926664, 25.035904206027563]]], [0, 5, [[69.87938536926664, 24.996808412055127], [69.8928299190973, 25.035904206027563]]], [0, 6, [[69.8928299190973, 24.996808412055127], [69.90626585693191, 25.035904206027563]]], [1, 0, [[69.81203327285799, 25.035904206027563], [69.82552095438095, 25.075]]], [1, 1, [[69.82552095438095, 25.035904206027563], [69.839, 25.075]]], [1, 2, [[69.839, 25.035904206027563], [69.85247041449897, 25.075]]], [1, 3, [[69.85247041449897, 25.035904206027563], [69.86593220266067, 25.075]]], [1, 4, [[69.86593220266067, 25.035904206027563], [69.87938536926664, 25.075]]], [1, 5, [[69.87938536926664, 25.035904206027563], [69.8928299190973, 25.075]]], [1, 6, [[69.8928299190973, 25.035904206027563], [69.90626585693191, 25.075]]], [2, 0, [[69.81203327285799, 25.075], [69.82552095438095, 25.114095793972435]]], [2, 1, [[69.82552095438095, 25.075], [69.839, 25.114095793972435]]], [2, 2, [[69.839, 25.075], [69.85247041449897, 25.114095793972435]]], [2, 3, [[69.85247041449897, 25.075], [69.86593220266067, 25.114095793972435]]], [2, 4, [[69.86593220266067, 25.075], [69.87938536926664, 25.114095793972435]]], [2, 5, [[69.87938536926664, 25.075], [69.8928299190973, 25.114095793972435]]], [2, 6, [[69.8928299190973, 25.075], [69.90626585693191, 25.114095793972435]]], [3, 0, [[69.81203327285799, 25.114095793972435], [69.82552095438095, 25.153191587944868]]], [3, 1, [[69.82552095438095, 25.114095793972435], [69.839, 25.153191587944868]]], [3, 2, [[69.839, 25.114095793972435], [69.85247041449897, 25.153191587944868]]], [3, 3, [[69.85247041449897, 25.114095793972435], [69.86593220266067, 25.153191587944868]]], [3, 4, [[69.86593220266067, 25.114095793972435], [69.87938536926664, 25.153191587944868]]], [3, 5, [[69.87938536926664, 25.114095793972435], [69.8928299190973, 25.153191587944868]]], [3, 6, [[69.8928299190973, 25.114095793972435], [69.90626585693191, 25.153191587944868]]]],
 FUNN=[
 {"id": "s6984089_2511401", "sikker": true, "lat": 69.840893, "lng": 25.114011, "h": 4.0, "a": 36, "l": 24, "o": [[69.840929, 25.114011], [69.840898, 25.11392], [69.840871, 25.113933], [69.840862, 25.113972], [69.840866, 25.114024], [69.84088, 25.114063], [69.84092, 25.114063]], "n": 1},
 {"id": "s6983889_2512183", "sikker": true, "lat": 69.838894, "lng": 25.12183, "h": 3.4, "a": 59, "l": 7, "o": [[69.838935, 25.121882], [69.83893, 25.121804], [69.838908, 25.121739], [69.838876, 25.121752], [69.838854, 25.12183], [69.838859, 25.121882], [69.838881, 25.121948], [69.838908, 25.121948], [69.838926, 25.121921]], "n": 2},
-{"id": "s6985930_2514024", "sikker": true, "lat": 69.859303, "lng": 25.140244, "h": 3.4, "a": 140, "l": 3, "o": [[69.859362, 25.140153], [69.859339, 25.140075], [69.859303, 25.140049], [69.859254, 25.140114], [69.859245, 25.140179], [69.859218, 25.140244], [69.859223, 25.140296], [69.859263, 25.14031], [69.859303, 25.140375], [69.85933, 25.14031], [69.859357, 25.140323], [69.859348, 25.140231]], "n": 3},
-{"id": "s6983265_2513871", "sikker": true, "lat": 69.832646, "lng": 25.138707, "h": 3.3, "a": 72, "l": 18, "o": [[69.832673, 25.138654], [69.832646, 25.138589], [69.832619, 25.138602], [69.832587, 25.138733], [69.832587, 25.138837], [69.832619, 25.13885], [69.832637, 25.138798], [69.832659, 25.138785], [69.832673, 25.13872]], "n": 4},
-{"id": "s6981847_2511392", "sikker": true, "lat": 69.818466, "lng": 25.11392, "h": 3.2, "a": 44, "l": 6, "o": [[69.818524, 25.113881], [69.818488, 25.113881], [69.818466, 25.113855], [69.818443, 25.113894], [69.81843, 25.114011], [69.818466, 25.114011], [69.818488, 25.113946], [69.818506, 25.113946], [69.81852, 25.11392]], "n": 5},
+{"id": "s6985930_2514024", "sikker": true, "lat": 69.859303, "lng": 25.140244, "h": 3.4, "a": 140, "l": 3, "o": [[69.859362, 25.140153], [69.859339, 25.140075], [69.859303, 25.140049], [69.859254, 25.140114], [69.859245, 25.140179], [69.859218, 25.140244], [69.859223, 25.140296], [69.859263, 25.14031], [69.859303, 25.140375], [69.85933, 25.14031], [69.859357, 25.140323], [69.859348, 25.140231]], "n": 3, "knaus": true},
+{"id": "s6983265_2513871", "sikker": true, "lat": 69.832646, "lng": 25.138707, "h": 2.1, "a": 72, "l": 18, "o": [[69.832673, 25.138654], [69.832646, 25.138589], [69.832619, 25.138602], [69.832587, 25.138733], [69.832587, 25.138837], [69.832619, 25.13885], [69.832637, 25.138798], [69.832659, 25.138785], [69.832673, 25.13872]], "n": 4, "maalt": true},
+{"id": "s6981847_2511392", "sikker": true, "lat": 69.818466, "lng": 25.11392, "h": 3.2, "a": 44, "l": 6, "o": [[69.818524, 25.113881], [69.818488, 25.113881], [69.818466, 25.113855], [69.818443, 25.113894], [69.81843, 25.114011], [69.818466, 25.114011], [69.818488, 25.113946], [69.818506, 25.113946], [69.81852, 25.11392]], "n": 5, "knaus": true},
 {"id": "s6984915_2513544", "sikker": true, "lat": 69.849151, "lng": 25.135436, "h": 3.2, "a": 40, "l": 6, "o": [[69.849196, 25.135396], [69.849187, 25.13537], [69.849151, 25.135357], [69.849137, 25.135383], [69.849128, 25.135475], [69.849142, 25.135514], [69.849173, 25.135514], [69.849191, 25.135462]], "n": 6},
-{"id": "s6986279_2512644", "sikker": true, "lat": 69.862794, "lng": 25.126444, "h": 3.1, "a": 154, "l": 12, "o": [[69.862884, 25.126235], [69.862879, 25.126222], [69.862857, 25.126248], [69.862812, 25.126209], [69.862785, 25.126235], [69.862745, 25.126339], [69.862736, 25.126391], [69.86274, 25.126483], [69.862763, 25.126483], [69.862794, 25.126535], [69.862821, 25.126535], [69.862866, 25.126391], [69.862884, 25.126365]], "n": 7},
-{"id": "s6983930_2511886", "sikker": true, "lat": 69.839299, "lng": 25.118859, "h": 2.7, "a": 71, "l": 4, "o": [[69.839357, 25.118833], [69.83933, 25.118768], [69.839303, 25.118768], [69.839263, 25.118872], [69.83924, 25.118807], [69.839227, 25.118833], [69.839231, 25.118872], [69.839218, 25.118885], [69.839222, 25.118963], [69.83929, 25.118937], [69.839335, 25.118885]], "n": 8},
-{"id": "s6983097_2513430", "sikker": true, "lat": 69.830965, "lng": 25.134302, "h": 2.5, "a": 136, "l": 10, "o": [[69.830983, 25.134562], [69.830997, 25.134549], [69.831006, 25.13451], [69.83101, 25.134406], [69.831024, 25.134354], [69.831019, 25.134328], [69.830997, 25.134341], [69.830983, 25.134302], [69.830979, 25.134198], [69.830997, 25.134158], [69.831015, 25.134158], [69.831015, 25.134093], [69.830983, 25.134054], [69.830956, 25.134054], [69.830956, 25.134119], [69.830947, 25.134145], [69.830952, 25.134198], [69.830938, 25.134263], [69.830938, 25.134549]], "n": 9},
+{"id": "s6986279_2512644", "sikker": true, "lat": 69.862794, "lng": 25.126444, "h": 3.1, "a": 154, "l": 12, "o": [[69.862884, 25.126235], [69.862879, 25.126222], [69.862857, 25.126248], [69.862812, 25.126209], [69.862785, 25.126235], [69.862745, 25.126339], [69.862736, 25.126391], [69.86274, 25.126483], [69.862763, 25.126483], [69.862794, 25.126535], [69.862821, 25.126535], [69.862866, 25.126391], [69.862884, 25.126365]], "n": 7, "knaus": true},
+{"id": "s6983930_2511886", "sikker": true, "lat": 69.839299, "lng": 25.118859, "h": 2.7, "a": 71, "l": 4, "o": [[69.839357, 25.118833], [69.83933, 25.118768], [69.839303, 25.118768], [69.839263, 25.118872], [69.83924, 25.118807], [69.839227, 25.118833], [69.839231, 25.118872], [69.839218, 25.118885], [69.839222, 25.118963], [69.83929, 25.118937], [69.839335, 25.118885]], "n": 8, "knaus": true},
+{"id": "s6983097_2513430", "sikker": true, "lat": 69.830965, "lng": 25.134302, "h": 2.5, "a": 136, "l": 10, "o": [[69.830983, 25.134562], [69.830997, 25.134549], [69.831006, 25.13451], [69.83101, 25.134406], [69.831024, 25.134354], [69.831019, 25.134328], [69.830997, 25.134341], [69.830983, 25.134302], [69.830979, 25.134198], [69.830997, 25.134158], [69.831015, 25.134158], [69.831015, 25.134093], [69.830983, 25.134054], [69.830956, 25.134054], [69.830956, 25.134119], [69.830947, 25.134145], [69.830952, 25.134198], [69.830938, 25.134263], [69.830938, 25.134549]], "n": 9, "knaus": true},
 {"id": "s6985984_2500917", "sikker": true, "lat": 69.859842, "lng": 25.009169, "h": 2.5, "a": 28, "l": 9, "o": [[69.859887, 25.009221], [69.859855, 25.00913], [69.859833, 25.009117], [69.859819, 25.009143], [69.859819, 25.009208], [69.859828, 25.009234]], "n": 10},
-{"id": "s6983228_2514746", "sikker": true, "lat": 69.832277, "lng": 25.147464, "h": 2.3, "a": 32, "l": 11, "o": [[69.832291, 25.147542], [69.8323, 25.147516], [69.832295, 25.147425], [69.832286, 25.147399], [69.832255, 25.147412], [69.832255, 25.147542]], "n": 11},
-{"id": "s6983236_2514948", "sikker": true, "lat": 69.832358, "lng": 25.149484, "h": 2.3, "a": 70, "l": 7, "o": [[69.832403, 25.149432], [69.832385, 25.149393], [69.832318, 25.149445], [69.8323, 25.149484], [69.8323, 25.149536], [69.832309, 25.149575], [69.832358, 25.149627], [69.832363, 25.149614], [69.832354, 25.149614], [69.832349, 25.149575], [69.832363, 25.149575], [69.832399, 25.149497]], "n": 12},
-{"id": "s6982655_2507785", "sikker": true, "lat": 69.826552, "lng": 25.077847, "h": 2.3, "a": 177, "l": 1, "o": [[69.826642, 25.077808], [69.826633, 25.07773], [69.826615, 25.077665], [69.826588, 25.077717], [69.826534, 25.07773], [69.826516, 25.077756], [69.826467, 25.0779], [69.826485, 25.078017], [69.826534, 25.078017], [69.826566, 25.077965], [69.826606, 25.077952], [69.826642, 25.0779]], "n": 13},
-{"id": "s6983101_2514750", "sikker": true, "lat": 69.831006, "lng": 25.147503, "h": 2.2, "a": 84, "l": 6, "o": [[69.831087, 25.147451], [69.831078, 25.147412], [69.831064, 25.147399], [69.830979, 25.147399], [69.830965, 25.147425], [69.830974, 25.147451], [69.830974, 25.147529], [69.830956, 25.147542], [69.830943, 25.147503], [69.830943, 25.147529], [69.830956, 25.147568], [69.830952, 25.14762], [69.830974, 25.147607], [69.830983, 25.147568], [69.831082, 25.147503]], "n": 14},
-{"id": "s6983242_2514715", "sikker": true, "lat": 69.832417, "lng": 25.147151, "h": 2.1, "a": 33, "l": 6, "o": [[69.832466, 25.147229], [69.832453, 25.14719], [69.832448, 25.147138], [69.83243, 25.147099], [69.832399, 25.147086], [69.83239, 25.147112], [69.832399, 25.14719], [69.832444, 25.147216], [69.832457, 25.147243]], "n": 15},
-{"id": "s6985044_2513033", "sikker": true, "lat": 69.850444, "lng": 25.130327, "h": 2.1, "a": 74, "l": 5, "o": [[69.850471, 25.130353], [69.850444, 25.130275], [69.85039, 25.130314], [69.850372, 25.130444], [69.850372, 25.130496], [69.850399, 25.130562], [69.850403, 25.130523], [69.850421, 25.13047], [69.850439, 25.130457]], "n": 16},
+{"id": "s6983228_2514746", "sikker": true, "lat": 69.832277, "lng": 25.147464, "h": 2.3, "a": 32, "l": 11, "o": [[69.832291, 25.147542], [69.8323, 25.147516], [69.832295, 25.147425], [69.832286, 25.147399], [69.832255, 25.147412], [69.832255, 25.147542]], "n": 11, "knaus": true},
+{"id": "s6983236_2514948", "sikker": true, "lat": 69.832358, "lng": 25.149484, "h": 2.3, "a": 70, "l": 7, "o": [[69.832403, 25.149432], [69.832385, 25.149393], [69.832318, 25.149445], [69.8323, 25.149484], [69.8323, 25.149536], [69.832309, 25.149575], [69.832358, 25.149627], [69.832363, 25.149614], [69.832354, 25.149614], [69.832349, 25.149575], [69.832363, 25.149575], [69.832399, 25.149497]], "n": 12, "knaus": true},
+{"id": "s6982655_2507785", "sikker": true, "lat": 69.826552, "lng": 25.077847, "h": 2.3, "a": 177, "l": 1, "o": [[69.826642, 25.077808], [69.826633, 25.07773], [69.826615, 25.077665], [69.826588, 25.077717], [69.826534, 25.07773], [69.826516, 25.077756], [69.826467, 25.0779], [69.826485, 25.078017], [69.826534, 25.078017], [69.826566, 25.077965], [69.826606, 25.077952], [69.826642, 25.0779]], "n": 13, "knaus": true},
+{"id": "s6983101_2514750", "sikker": true, "lat": 69.831006, "lng": 25.147503, "h": 2.2, "a": 84, "l": 6, "o": [[69.831087, 25.147451], [69.831078, 25.147412], [69.831064, 25.147399], [69.830979, 25.147399], [69.830965, 25.147425], [69.830974, 25.147451], [69.830974, 25.147529], [69.830956, 25.147542], [69.830943, 25.147503], [69.830943, 25.147529], [69.830956, 25.147568], [69.830952, 25.14762], [69.830974, 25.147607], [69.830983, 25.147568], [69.831082, 25.147503]], "n": 14, "knaus": true},
+{"id": "s6983242_2514715", "sikker": true, "lat": 69.832417, "lng": 25.147151, "h": 2.1, "a": 33, "l": 6, "o": [[69.832466, 25.147229], [69.832453, 25.14719], [69.832448, 25.147138], [69.83243, 25.147099], [69.832399, 25.147086], [69.83239, 25.147112], [69.832399, 25.14719], [69.832444, 25.147216], [69.832457, 25.147243]], "n": 15, "knaus": true},
+{"id": "s6985044_2513033", "sikker": true, "lat": 69.850444, "lng": 25.130327, "h": 2.1, "a": 74, "l": 5, "o": [[69.850471, 25.130353], [69.850444, 25.130275], [69.85039, 25.130314], [69.850372, 25.130444], [69.850372, 25.130496], [69.850399, 25.130562], [69.850403, 25.130523], [69.850421, 25.13047], [69.850439, 25.130457]], "n": 16, "knaus": true},
 {"id": "s6982418_2513004", "sikker": false, "lat": 69.824184, "lng": 25.13004, "h": 4.8, "a": 108, "l": 25, "o": [[69.824269, 25.129988], [69.824179, 25.129962], [69.824157, 25.130014], [69.824139, 25.130119], [69.824121, 25.130119], [69.824098, 25.130053], [69.824098, 25.130132], [69.824107, 25.130171], [69.824121, 25.130145], [69.824166, 25.130158], [69.824184, 25.130132], [69.824256, 25.130145], [69.824269, 25.130132]], "n": 17},
 {"id": "s6983839_2512163", "sikker": false, "lat": 69.838391, "lng": 25.121635, "h": 4.2, "a": 118, "l": 14, "o": [[69.838445, 25.121583], [69.838414, 25.121583], [69.838391, 25.121517], [69.838333, 25.121583], [69.838311, 25.121635], [69.838311, 25.121687], [69.838333, 25.121778], [69.838373, 25.121804], [69.838432, 25.121713], [69.838445, 25.121635]], "n": 18},
 {"id": "s6985766_2505659", "sikker": false, "lat": 69.857661, "lng": 25.056592, "h": 3.7, "a": 78, "l": 13, "o": [[69.857701, 25.056475], [69.857688, 25.056436], [69.857639, 25.056462], [69.857603, 25.056566], [69.857598, 25.056605], [69.857616, 25.056658], [69.857665, 25.056671], [69.857697, 25.056566]], "n": 19},
-{"id": "s6984045_2511283", "sikker": false, "lat": 69.840453, "lng": 25.112825, "h": 3.6, "a": 43, "l": 21, "o": [[69.840498, 25.112799], [69.840493, 25.112747], [69.840475, 25.112708], [69.84044, 25.112708], [69.840426, 25.112773], [69.840426, 25.112825], [69.84044, 25.112864], [69.840457, 25.112864]], "n": 20},
+{"id": "s6984045_2511283", "sikker": true, "lat": 69.840453, "lng": 25.112825, "h": 2.0, "a": 43, "l": 21, "o": [[69.840498, 25.112799], [69.840493, 25.112747], [69.840475, 25.112708], [69.84044, 25.112708], [69.840426, 25.112773], [69.840426, 25.112825], [69.84044, 25.112864], [69.840457, 25.112864]], "n": 20, "maalt": true},
 {"id": "s6986484_2511228", "sikker": false, "lat": 69.86484, "lng": 25.112278, "h": 3.4, "a": 109, "l": 16, "o": [[69.864907, 25.112134], [69.864889, 25.112095], [69.864858, 25.112108], [69.864808, 25.112239], [69.8648, 25.112304], [69.864804, 25.11233], [69.864795, 25.112356], [69.864782, 25.112356], [69.864782, 25.112395], [69.864813, 25.112382], [69.864831, 25.112408], [69.864862, 25.112408], [69.864903, 25.112226]], "n": 21},
 {"id": "s6986424_2503552", "sikker": false, "lat": 69.864239, "lng": 25.03552, "h": 3.4, "a": 101, "l": 11, "o": [[69.864324, 25.03535], [69.864315, 25.035337], [69.864248, 25.035376], [69.864234, 25.035429], [69.864212, 25.035468], [69.864203, 25.035546], [69.864225, 25.035611], [69.864288, 25.035598], [69.864311, 25.035494], [69.864311, 25.035429], [69.864324, 25.035389]], "n": 22},
 {"id": "s6986237_2512776", "sikker": false, "lat": 69.862368, "lng": 25.12776, "h": 3.4, "a": 124, "l": 20, "o": [[69.862426, 25.127786], [69.862426, 25.127682], [69.862417, 25.127656], [69.862359, 25.127656], [69.862345, 25.127616], [69.86231, 25.127642], [69.862292, 25.127695], [69.862305, 25.127734], [69.862305, 25.127786], [69.862319, 25.127799], [69.862341, 25.127877], [69.862363, 25.127916], [69.862399, 25.127877]], "n": 23},
@@ -150,14 +521,14 @@ FUNN=[
 {"id": "s6984938_2507236", "sikker": false, "lat": 69.84938, "lng": 25.072361, "h": 2.4, "a": 53, "l": 8, "o": [[69.849438, 25.072478], [69.849438, 25.072452], [69.849398, 25.072296], [69.849357, 25.072296], [69.849357, 25.072361], [69.849348, 25.072413], [69.849366, 25.072465], [69.84942, 25.072452]], "n": 32},
 {"id": "s6981695_2504665", "sikker": false, "lat": 69.816946, "lng": 25.046649, "h": 2.2, "a": 76, "l": 7, "o": [[69.817, 25.046701], [69.816982, 25.046636], [69.816964, 25.046623], [69.816915, 25.046493], [69.816906, 25.046493], [69.816888, 25.046571], [69.816892, 25.046623], [69.816883, 25.046649], [69.816883, 25.046701], [69.816892, 25.046727], [69.816991, 25.046727]], "n": 33},
 {"id": "s6981325_2508041", "sikker": false, "lat": 69.81325, "lng": 25.080415, "h": 1.3, "a": 6, "l": 7, "o": [[69.813259, 25.080402], [69.813245, 25.080389], [69.813241, 25.080441], [69.813254, 25.080454]], "n": 34},
-{"id": "s6989765_2504666", "sikker": true, "lat": 69.897652, "lng": 25.046662, "h": 4.0, "a": 91, "l": 9, "o": [[69.897728, 25.04661], [69.897715, 25.046571], [69.89763, 25.046558], [69.897612, 25.046597], [69.897612, 25.046662], [69.89763, 25.046727], [69.897666, 25.046779], [69.897679, 25.046779], [69.897724, 25.046701]], "n": 35},
-{"id": "s6988853_2513641", "sikker": true, "lat": 69.888526, "lng": 25.136413, "h": 2.9, "a": 101, "l": 5, "o": [[69.88858, 25.13627], [69.888562, 25.136231], [69.888526, 25.136322], [69.888486, 25.136374], [69.888455, 25.136478], [69.888455, 25.136504], [69.888491, 25.136556], [69.888517, 25.136556], [69.888535, 25.13653], [69.888553, 25.136478]], "n": 36},
-{"id": "s6988947_2515111", "sikker": true, "lat": 69.889467, "lng": 25.151113, "h": 2.7, "a": 101, "l": 2, "o": [[69.889499, 25.151074], [69.889476, 25.151048], [69.889449, 25.151048], [69.889432, 25.151074], [69.889409, 25.151139], [69.8894, 25.151243], [69.889405, 25.151322], [69.889445, 25.151322], [69.889485, 25.151269], [69.889503, 25.151217], [69.889508, 25.151113]], "n": 37},
+{"id": "s6989765_2504666", "sikker": true, "lat": 69.897652, "lng": 25.046662, "h": 4.0, "a": 91, "l": 9, "o": [[69.897728, 25.04661], [69.897715, 25.046571], [69.89763, 25.046558], [69.897612, 25.046597], [69.897612, 25.046662], [69.89763, 25.046727], [69.897666, 25.046779], [69.897679, 25.046779], [69.897724, 25.046701]], "n": 35, "knaus": true},
+{"id": "s6988853_2513641", "sikker": true, "lat": 69.888526, "lng": 25.136413, "h": 2.9, "a": 101, "l": 5, "o": [[69.88858, 25.13627], [69.888562, 25.136231], [69.888526, 25.136322], [69.888486, 25.136374], [69.888455, 25.136478], [69.888455, 25.136504], [69.888491, 25.136556], [69.888517, 25.136556], [69.888535, 25.13653], [69.888553, 25.136478]], "n": 36, "knaus": true},
+{"id": "s6988947_2515111", "sikker": true, "lat": 69.889467, "lng": 25.151113, "h": 2.7, "a": 101, "l": 2, "o": [[69.889499, 25.151074], [69.889476, 25.151048], [69.889449, 25.151048], [69.889432, 25.151074], [69.889409, 25.151139], [69.8894, 25.151243], [69.889405, 25.151322], [69.889445, 25.151322], [69.889485, 25.151269], [69.889503, 25.151217], [69.889508, 25.151113]], "n": 37, "knaus": true},
 {"id": "s6982211_2508542", "sikker": true, "lat": 69.822107, "lng": 25.085419, "h": 2.2, "a": 22, "l": 13, "o": [[69.822107, 25.085341], [69.822094, 25.085354], [69.822085, 25.085393], [69.822085, 25.085458], [69.822094, 25.085484], [69.822121, 25.085458], [69.822121, 25.085367]], "n": 38},
 {"id": "s6987436_2509694", "sikker": true, "lat": 69.874362, "lng": 25.096939, "h": 2.0, "a": 48, "l": 6, "o": [[69.874433, 25.096874], [69.874415, 25.096835], [69.874406, 25.0969], [69.874389, 25.096848], [69.874366, 25.096861], [69.874339, 25.0969], [69.874339, 25.096965], [69.874348, 25.097004], [69.874375, 25.097004], [69.874397, 25.096952], [69.874433, 25.096913]], "n": 39},
-{"id": "s6988626_2509605", "sikker": true, "lat": 69.886259, "lng": 25.096053, "h": 2.0, "a": 96, "l": 4, "o": [[69.88629, 25.096118], [69.886286, 25.096053], [69.886268, 25.096001], [69.886245, 25.095975], [69.88621, 25.095975], [69.886201, 25.095949], [69.886178, 25.095949], [69.886169, 25.096105], [69.886183, 25.096196], [69.88621, 25.096144], [69.886272, 25.096157]], "n": 40},
+{"id": "s6988626_2509605", "sikker": true, "lat": 69.886259, "lng": 25.096053, "h": 2.0, "a": 96, "l": 4, "o": [[69.88629, 25.096118], [69.886286, 25.096053], [69.886268, 25.096001], [69.886245, 25.095975], [69.88621, 25.095975], [69.886201, 25.095949], [69.886178, 25.095949], [69.886169, 25.096105], [69.886183, 25.096196], [69.88621, 25.096144], [69.886272, 25.096157]], "n": 40, "knaus": true},
 {"id": "s6989708_2504739", "sikker": true, "lat": 69.897079, "lng": 25.047392, "h": 1.9, "a": 42, "l": 2, "o": [[69.89711, 25.047327], [69.897092, 25.047288], [69.897061, 25.047288], [69.897039, 25.047366], [69.897039, 25.047392], [69.897052, 25.047444], [69.897088, 25.047444], [69.897106, 25.047392]], "n": 41},
-{"id": "s6986228_2505266", "sikker": true, "lat": 69.862283, "lng": 25.052657, "h": 1.8, "a": 28, "l": 10, "o": [[69.862283, 25.052592], [69.862274, 25.052592], [69.862256, 25.052644], [69.862256, 25.052748], [69.862278, 25.052748], [69.862296, 25.052709], [69.862301, 25.052644]], "n": 42},
+{"id": "s6986228_2505266", "sikker": true, "lat": 69.862283, "lng": 25.052657, "h": 1.8, "a": 28, "l": 10, "o": [[69.862283, 25.052592], [69.862274, 25.052592], [69.862256, 25.052644], [69.862256, 25.052748], [69.862278, 25.052748], [69.862296, 25.052709], [69.862301, 25.052644]], "n": 42, "knaus": true},
 {"id": "s6987064_2504867", "sikker": true, "lat": 69.870635, "lng": 25.048669, "h": 1.5, "a": 19, "l": 4, "o": [[69.870662, 25.048643], [69.870653, 25.048604], [69.870635, 25.048604], [69.870617, 25.048643], [69.870617, 25.048682], [69.870626, 25.048708], [69.870649, 25.048708], [69.870662, 25.048669]], "n": 43},
 {"id": "s6986116_2506626", "sikker": true, "lat": 69.861156, "lng": 25.066262, "h": 1.4, "a": 18, "l": 4, "o": [[69.861174, 25.06621], [69.861143, 25.066223], [69.861148, 25.066314], [69.861165, 25.066314], [69.861174, 25.066288]], "n": 44},
 {"id": "s6986354_2505113", "sikker": true, "lat": 69.863539, "lng": 25.051132, "h": 1.0, "a": 10, "l": 5, "o": [[69.863557, 25.051093], [69.863539, 25.05108], [69.86353, 25.051132], [69.863548, 25.051158], [69.863557, 25.051132]], "n": 45},
@@ -178,10 +549,10 @@ NGU=[
 {"id": "n6984915_2508408", "ngu": true, "stor": false, "sikker": true, "lat": 69.849148, "lng": 25.084084, "km": 1.2, "h": 0, "l": 99, "n": 58, "nr": 4},
 {"id": "n6984969_2507499", "ngu": true, "stor": false, "sikker": true, "lat": 69.849693, "lng": 25.07499, "km": 1.2, "h": 0, "l": 99, "n": 59, "nr": 5},
 {"id": "n6984934_2508266", "ngu": true, "stor": false, "sikker": true, "lat": 69.849335, "lng": 25.082656, "km": 1.2, "h": 0, "l": 99, "n": 60, "nr": 6},
-{"id": "n6984785_2509762", "ngu": true, "stor": true, "sikker": true, "lat": 69.847849, "lng": 25.097623, "km": 1.3, "h": 0, "l": 99, "n": 61, "nr": 7},
+{"id": "n6984785_2509762", "ngu": true, "stor": true, "sikker": true, "lat": 69.847849, "lng": 25.097623, "km": 1.3, "h": 1.1, "l": 99, "n": 61, "nr": 7},
 {"id": "n6985043_2507402", "ngu": true, "stor": false, "sikker": true, "lat": 69.850434, "lng": 25.074025, "km": 1.3, "h": 0, "l": 99, "n": 62, "nr": 8},
 {"id": "n6985016_2508398", "ngu": true, "stor": false, "sikker": true, "lat": 69.850161, "lng": 25.083977, "km": 1.3, "h": 0, "l": 99, "n": 63, "nr": 9},
-{"id": "n6984980_2501951", "ngu": true, "stor": false, "sikker": true, "lat": 69.849802, "lng": 25.019515, "km": 2.4, "h": 0, "l": 99, "n": 64, "nr": 10},
+{"id": "n6984980_2501951", "ngu": true, "stor": false, "sikker": true, "lat": 69.849802, "lng": 25.019515, "km": 2.4, "h": 1.2, "l": 99, "n": 64, "nr": 10},
 {"id": "n6985014_2501629", "ngu": true, "stor": false, "sikker": true, "lat": 69.850139, "lng": 25.01629, "km": 2.6, "h": 0, "l": 99, "n": 65, "nr": 11},
 {"id": "n6984936_2501527", "ngu": true, "stor": false, "sikker": true, "lat": 69.84936, "lng": 25.015268, "km": 2.6, "h": 0, "l": 99, "n": 66, "nr": 12},
 {"id": "n6986621_2506147", "ngu": true, "stor": false, "sikker": true, "lat": 69.866211, "lng": 25.061467, "km": 3.1, "h": 0, "l": 99, "n": 67, "nr": 13},
@@ -216,7 +587,7 @@ NGU=[
 {"id": "n6988269_2504491", "ngu": true, "stor": false, "sikker": true, "lat": 69.882689, "lng": 25.044915, "km": 5.0, "h": 0, "l": 99, "n": 96, "nr": 42},
 {"id": "n6988117_2502886", "ngu": true, "stor": false, "sikker": true, "lat": 69.881169, "lng": 25.028861, "km": 5.0, "h": 0, "l": 99, "n": 97, "nr": 43},
 {"id": "n6988318_2504203", "ngu": true, "stor": false, "sikker": true, "lat": 69.883178, "lng": 25.042032, "km": 5.1, "h": 0, "l": 99, "n": 98, "nr": 44},
-{"id": "n6988093_2502414", "ngu": true, "stor": false, "sikker": true, "lat": 69.88093, "lng": 25.024143, "km": 5.1, "h": 0, "l": 99, "n": 99, "nr": 45},
+{"id": "n6988093_2502414", "ngu": true, "stor": false, "sikker": true, "lat": 69.88093, "lng": 25.024143, "km": 5.1, "h": 0.8, "l": 99, "n": 99, "nr": 45},
 {"id": "n6988345_2502260", "ngu": true, "stor": false, "sikker": true, "lat": 69.883451, "lng": 25.022596, "km": 5.3, "h": 0, "l": 99, "n": 100, "nr": 46},
 {"id": "n6988507_2502659", "ngu": true, "stor": false, "sikker": true, "lat": 69.885069, "lng": 25.02659, "km": 5.5, "h": 0, "l": 99, "n": 101, "nr": 47},
 {"id": "n6989234_2504141", "ngu": true, "stor": false, "sikker": true, "lat": 69.892339, "lng": 25.041409, "km": 6.1, "h": 0, "l": 99, "n": 102, "nr": 48},
@@ -229,14 +600,14 @@ NGU=[
 {"id": "n6990554_2499498", "ngu": true, "stor": false, "sikker": true, "lat": 69.905545, "lng": 24.994983, "km": 8.0, "h": 0, "l": 99, "n": 109, "nr": 55},
 {"id": "n6990754_2499420", "ngu": true, "stor": false, "sikker": true, "lat": 69.907545, "lng": 24.994199, "km": 8.2, "h": 0, "l": 99, "n": 110, "nr": 56},
 {"id": "n6990767_2499067", "ngu": true, "stor": false, "sikker": true, "lat": 69.907666, "lng": 24.990671, "km": 8.3, "h": 0, "l": 99, "n": 111, "nr": 57},
-{"id": "n6992002_2495607", "ngu": true, "stor": true, "sikker": true, "lat": 69.920018, "lng": 24.956074, "km": 10.1, "h": 0, "l": 99, "n": 112, "nr": 58},
+{"id": "n6992002_2495607", "ngu": true, "stor": true, "sikker": true, "lat": 69.920018, "lng": 24.956074, "km": 10.1, "h": 3.5, "l": 99, "n": 112, "nr": 58},
 {"id": "n6992073_2495801", "ngu": true, "stor": false, "sikker": true, "lat": 69.920731, "lng": 24.958006, "km": 10.2, "h": 0, "l": 99, "n": 113, "nr": 59},
 {"id": "n6993155_2495869", "ngu": true, "stor": false, "sikker": true, "lat": 69.931552, "lng": 24.95869, "km": 11.2, "h": 0, "l": 99, "n": 114, "nr": 60},
 {"id": "n6996057_2490317", "ngu": true, "stor": true, "sikker": true, "lat": 69.960571, "lng": 24.903174, "km": 15.1, "h": 0, "l": 99, "n": 115, "nr": 61},
 {"id": "n6997215_2497006", "ngu": true, "stor": false, "sikker": true, "lat": 69.972146, "lng": 24.970063, "km": 15.4, "h": 0, "l": 99, "n": 116, "nr": 62},
 {"id": "n6996185_2487654", "ngu": true, "stor": true, "sikker": true, "lat": 69.961852, "lng": 24.876544, "km": 15.7, "h": 0, "l": 99, "n": 117, "nr": 63},
-{"id": "n6998264_2490424", "ngu": true, "stor": true, "sikker": true, "lat": 69.982635, "lng": 24.904238, "km": 17.3, "h": 0, "l": 99, "n": 118, "nr": 64},
-{"id": "n6998243_2490357", "ngu": true, "stor": true, "sikker": true, "lat": 69.98243, "lng": 24.90357, "km": 17.3, "h": 0, "l": 99, "n": 119, "nr": 65},
+{"id": "n6998264_2490424", "ngu": true, "stor": true, "sikker": true, "lat": 69.982635, "lng": 24.904238, "km": 17.3, "h": 2.0, "l": 99, "n": 118, "nr": 64},
+{"id": "n6998243_2490357", "ngu": true, "stor": true, "sikker": true, "lat": 69.98243, "lng": 24.90357, "km": 17.3, "h": 1.9, "l": 99, "n": 119, "nr": 65},
 {"id": "n6998142_2487668", "ngu": true, "stor": false, "sikker": true, "lat": 69.981418, "lng": 24.876682, "km": 17.6, "h": 0, "l": 99, "n": 120, "nr": 66},
 {"id": "n6999084_2495022", "ngu": true, "stor": false, "sikker": true, "lat": 69.990839, "lng": 24.950216, "km": 17.6, "h": 0, "l": 99, "n": 121, "nr": 67},
 {"id": "n6998218_2487976", "ngu": true, "stor": false, "sikker": true, "lat": 69.982178, "lng": 24.879759, "km": 17.6, "h": 0, "l": 99, "n": 122, "nr": 68},
@@ -259,7 +630,7 @@ NGU=[
 {"id": "n6998977_2488791", "ngu": true, "stor": false, "sikker": true, "lat": 69.989774, "lng": 24.887905, "km": 18.3, "h": 0, "l": 99, "n": 139, "nr": 85},
 {"id": "n6999010_2488981", "ngu": true, "stor": false, "sikker": true, "lat": 69.990099, "lng": 24.889806, "km": 18.3, "h": 0, "l": 99, "n": 140, "nr": 86},
 {"id": "n6999893_2490890", "ngu": true, "stor": false, "sikker": true, "lat": 69.998927, "lng": 24.908895, "km": 18.9, "h": 0, "l": 99, "n": 141, "nr": 87}
-],STEINER=[...FUNN,...NGU];
+],STEINER=[...LASER,...FUNN,...NGU];
 const SKYTE=[[69.964558, 25.457626], [69.942141, 25.222627], [69.939614, 25.199091], [69.944298, 25.029669], [69.940292, 24.965709], [69.937334, 24.970919], [69.935362, 24.972716], [69.930615, 24.939658], [69.919083, 24.949899], [69.862007, 24.942532], [69.848085, 24.983496], [69.848889, 25.040449], [69.836941, 25.143935], [69.841461, 25.215441], [69.843133, 25.23682], [69.850932, 25.27455], [69.881049, 25.464454]],LEIR=[[69.908902, 24.995353], [69.90884, 24.994635], [69.908285, 24.992658], [69.908347, 24.990862], [69.905754, 24.987448], [69.905199, 24.987628], [69.903841, 24.989784], [69.903347, 24.989784], [69.902421, 24.988526], [69.901742, 24.988706], [69.900322, 24.99158], [69.897605, 24.991401], [69.897358, 24.994275], [69.900075, 24.999306], [69.90063, 25.000025], [69.901433, 25.000384], [69.901433, 25.001462], [69.900939, 25.00236], [69.900939, 25.003079], [69.901618, 25.007031], [69.901495, 25.009547], [69.904458, 25.012062], [69.90489, 25.011882], [69.905446, 25.010804], [69.905384, 25.009906], [69.90631, 25.005055], [69.90847, 25.000743], [69.908655, 24.998587], [69.908594, 24.99733], [69.907791, 24.997509], [69.907668, 24.998228], [69.907421, 24.998408], [69.906989, 24.997509], [69.906989, 24.99697], [69.907976, 24.996072], [69.908347, 24.996072]];
 const inni=(la,ln,P)=>{let x=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [a,b]=P[i],[c,d]=P[j];if((b>ln)!==(d>ln)&&la<(c-a)*(ln-b)/(d-b)+a)x=!x}return x};
 const sone=s=>inni(s.lat,s.lng,LEIR)?"leir":inni(s.lat,s.lng,SKYTE)?"felt":"";
@@ -284,7 +655,7 @@ let sok="";
 const erGatt=l=>l.status==="Gått"||liste(l.gaatt).length>0,gradNr=l=>l.grad==="Prosjekt"?-1:GRADER.indexOf(l.grad);
 const flereAktive=()=>[p.kval,p.fra,p.til,p.gatt,p.skyF,p.tur].filter(Boolean).length,filterPaa=()=>flereAktive()>0||p.f!=="alle"||p.k!=="alle"||!!sok;
 function passer(s){const d=felt[s.id]||{},l=linjer(s.id);
-  if(p.f!=="alle"&&st(s)!==p.f)return false;if(p.k!=="alle"&&(p.k==="ngu")!==!!s.ngu)return false;
+  if(p.f!=="alle"&&st(s)!==p.f)return false;if(p.k!=="alle"&&p.k!==(s.ngu?"ngu":s.laser?"laser":s.egen?"egen":"funn"))return false;
   if(p.tur&&!d.vil)return false;if(p.kval&&FELT[0][3].indexOf(d.kvalitet)<+p.kval)return false;
   if((p.fra||p.til)&&!l.some(x=>{const g=gradNr(x);return g>=0&&(!p.fra||g>=GRADER.indexOf(p.fra))&&(!p.til||g<=GRADER.indexOf(p.til))}))return false;
   if(p.gatt&&!l.some(x=>erGatt(x)===(p.gatt==="ja")))return false;
@@ -294,38 +665,39 @@ function passer(s){const d=felt[s.id]||{},l=linjer(s.id);
 const regH=s=>HOYDE.indexOf(felt[s.id]?.hoyde),hoydeTall=s=>regH(s)<0?s.h:regH(s)+1.5,kortH=s=>["<2","2–3","3–4","4–5",">5"][regH(s)];
 function sammendrag(id){const d=felt[id]||{},l=linjer(id),g=Math.max(-1,...l.filter(x=>x.grad!=="Prosjekt").map(x=>GRADER.indexOf(x.grad)));
   return [d.kvalitet,d.hoyde,...liste(d.form),l.length&&l.length+(l.length===1?" linje":" linjer"),g>=0&&(l.length===1?GRADER[g]:"opptil "+GRADER[g]),bilder(id).length&&bilder(id).length+(bilder(id).length===1?" bilde":" bilder")].filter(Boolean).map((x,i)=>i?String(x).toLowerCase().replace(/(\d)([abc])/,(m,a,b)=>a+b.toUpperCase()):x).join(", ")}
-const st=s=>STATUS[felt[s.id]?.status]?felt[s.id].status:"ubesokt",kilde=s=>s.egen?"Egen stein":s.ngu?"NGU-blokk "+s.nr:"Stein "+s.n+" i høydedata",egetNavn=s=>String(felt[s.id]?.navn||"").trim(),navn=s=>egetNavn(s)||kilde(s),kortNavn=s=>{const n=[...egetNavn(s)];return esc(n.length>16?n.slice(0,15).join("").trim()+"…":n.join(""))};
+const st=s=>STATUS[felt[s.id]?.status]?felt[s.id].status:"ubesokt",kilde=s=>s.egen?"Egen stein":s.ngu?"NGU-blokk "+s.nr:s.laser?"Laserblokk "+s.nr:"Stein "+s.n+" i høydedata",egetNavn=s=>String(felt[s.id]?.navn||"").trim(),navn=s=>egetNavn(s)||kilde(s),kortNavn=s=>{const n=[...egetNavn(s)];return esc(n.length>16?n.slice(0,15).join("").trim()+"…":n.join(""))};
 const vis=()=>alle().filter(s=>s.id===valgt||omrAapen?.includes(s.id)||((s.sikker||p.tre||st(s)==="verifisert"||felt[s.id]?.vil||sok)&&passer(s)));
 
 const map=L.map("map",{zoomControl:false,attributionControl:true,minZoom:10,maxZoom:19,maxBounds:L.latLngBounds(VID).pad(.2)}).setView([69.839,25.075],13);
 L.control.zoom({position:"bottomright"}).addTo(map);map.attributionControl.setPrefix(false).addAttribution("© Kartverket, NGU");
-map.createPane("vid").style.zIndex=190;map.createPane("oversikt").style.zIndex=200;map.createPane("detalj").style.zIndex=210;
-let over,vid,bit={};const merker=L.layerGroup().addTo(map),skyLag=L.layerGroup([L.polygon(SKYTE,{color:"#c2188b",weight:2.5,dashArray:"8 6",fillColor:"#c2188b",fillOpacity:.05,interactive:false}),L.polygon(LEIR,{color:"#c2188b",weight:2,fillColor:"#c2188b",fillOpacity:.22,interactive:false})]);
+map.createPane("vid").style.zIndex=190;map.createPane("oversikt").style.zIndex=200;map.createPane("detalj").style.zIndex=210;map.createPane("foto").style.zIndex=220;
+let over,vid,bit={},foto={};const grunn=()=>p.lag==="foto"?"topo":p.lag;const merker=L.layerGroup().addTo(map),skyLag=L.layerGroup([L.polygon(SKYTE,{color:"#c2188b",weight:2.5,dashArray:"8 6",fillColor:"#c2188b",fillOpacity:.05,interactive:false}),L.polygon(LEIR,{color:"#c2188b",weight:2,fillColor:"#c2188b",fillOpacity:.22,interactive:false})]);
 const skyVis=()=>{p.sky?skyLag.addTo(map):skyLag.remove();$("sky").setAttribute("aria-pressed",!!p.sky)};
 function kartlag(){
-  if(over){over.remove();vid.remove()}for(const k in bit)bit[k].remove();bit={};
-  vid=L.imageOverlay(`kart/${p.lag}_v.jpg`,VID,{pane:"vid"}).addTo(map);over=L.imageOverlay(`kart/${p.lag}_o.jpg`,RUTE,{pane:"oversikt"}).addTo(map);
+  if(over){over.remove();vid.remove()}for(const k in bit)bit[k].remove();for(const k in foto)foto[k].remove();bit={};foto={};
+  vid=L.imageOverlay(`kart/${grunn()}_v.jpg`,VID,{pane:"vid"}).addTo(map);over=L.imageOverlay(`kart/${grunn()}_o.jpg`,RUTE,{pane:"oversikt"}).addTo(map);
   for(const b of document.querySelectorAll("[data-k]"))b.setAttribute("aria-pressed",b.dataset.k===p.lag);detaljer();
 }
 // Bare detaljbildene som er i utsnittet holdes i minnet.
-function detaljer(){const v=map.getBounds(),z=map.getZoom();for(const [i,j,b] of BITER){const k=i+"_"+j,inne=z>=14&&v.intersects(b);if(inne&&!bit[k])bit[k]=L.imageOverlay(`kart/${p.lag}_${k}.jpg`,b,{pane:"detalj"}).addTo(map);else if(!inne&&bit[k]){bit[k].remove();delete bit[k]}}}
+function detaljer(){const v=map.getBounds(),z=map.getZoom();for(const [i,j,b] of BITER){const k=i+"_"+j,inne=z>=14&&v.intersects(b);if(inne&&!bit[k])bit[k]=L.imageOverlay(`kart/${grunn()}_${k}.jpg`,b,{pane:"detalj"}).addTo(map);else if(!inne&&bit[k]){bit[k].remove();delete bit[k]}}
+  if(p.lag==="foto")for(const [k,b] of [["o",FOTO.o],...FOTO.b]){const inne=k==="o"?z<16:z>=16&&v.intersects(b);if(inne&&!foto[k])foto[k]=L.imageOverlay(`kart/foto_${k}.webp`,b,{pane:"foto"}).addTo(map);else if(!inne&&foto[k]){foto[k].remove();delete foto[k]}}}
 map.on("moveend",detaljer);map.on("zoomend",()=>tegn());
-document.querySelector(".lag").onclick=e=>{const k=e.target.dataset.k;if(k){p.lag=k;huskP();kartlag()}};
+document.querySelector(".lag").onclick=e=>{const k=e.target.dataset.k;if(k){p.lag=k;huskP();kartlag();if(k==="foto"&&!map.getBounds().intersects(FOTO.o)){hint("Flyfotoet dekker bare området rundt Porsangmoen.");clearTimeout(hintT);hintT=setTimeout(()=>hint(),5000)}}};
 function tegn(){
   merker.clearLayers();const l=vis(),z=map.getZoom(),nVil=alle().filter(s=>felt[s.id]?.vil).length;$("tur").textContent=nVil?`Turliste (${nVil})`:"Turliste";$("tur").setAttribute("aria-pressed",!!p.tur);$("null").hidden=!filterPaa()||!!flytter;$("flereT").textContent=flereAktive()?`Flere filtre (${flereAktive()} på)`:"Flere filtre";
   for(const q of parker())if(z>=12||q.id===valgt)L.marker([q.lat,q.lng],{title:q.navn,zIndexOffset:50,icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,17],html:`<div class="treff"><div class="pin park ${q.id===valgt?"valgt":""}">P</div></div>`})}).addTo(merker).on("click",e=>{L.DomEvent.stop(e);if(!plass&&!flytter)aapne(q.id)});$("antall").textContent=l.length;
   for(const s of l){
     const ap=e=>{L.DomEvent.stop(e);if(!plass&&!flytter)aapne(s.id)};
     if(s.o&&z>=16)L.polygon(s.o,{color:"#d63a12",weight:2,fillOpacity:.1}).addTo(merker).on("click",ap);
-    L.marker([s.lat,s.lng],{title:navn(s),zIndexOffset:s.id===valgt?900:s.sikker?100:0,icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,z>=16&&!s.ngu&&!s.egen?40:17],html:`<div class="treff"><div class="pin ${z>=15||s.id===valgt?"navn":""} ${s.ngu?"ngu"+(s.stor?" stor":""):""} ${st(s)} ${s.sikker?"":"tre"} ${felt[s.id]?.vil?"vil":""} ${s.id===valgt||omrAapen?.includes(s.id)?"valgt":""}">${z>=15||s.id===valgt?(kortNavn(s)||(kortH(s)||(s.h?no(s.h):s.ngu?(s.stor?"Stor":"Liten"):"+")).replace("<","&lt;")):""}</div></div>`})}).addTo(merker).on("click",ap);
+    L.marker([s.lat,s.lng],{title:navn(s),zIndexOffset:s.id===valgt?900:s.sikker?100:0,icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,z>=16&&s.o?40:17],html:`<div class="treff"><div class="pin ${z>=15||s.id===valgt?"navn":""} ${s.ngu?"ngu"+(s.stor?" stor":""):""} ${st(s)} ${s.sikker&&!s.knaus?"":"tre"} ${s.knaus?"knaus":""} ${felt[s.id]?.vil?"vil":""} ${s.id===valgt||omrAapen?.includes(s.id)?"valgt":""}">${z>=15||s.id===valgt?(kortNavn(s)||(kortH(s)||(s.h?no(s.h):s.ngu?(s.stor?"Stor":"Liten"):"+")).replace("<","&lt;")):""}</div></div>`})}).addTo(merker).on("click",ap);
   }
   const r=l.slice().sort((a,b)=>p.sort==="n"&&pos?map.distance(pos.ll,[a.lat,a.lng])-map.distance(pos.ll,[b.lat,b.lng]):p.sort==="l"?a.l-b.l:p.sort==="h"?hoydeTall(b)-hoydeTall(a):p.sort==="q"?FELT[0][3].indexOf(felt[b.id]?.kvalitet)-FELT[0][3].indexOf(felt[a.id]?.kvalitet)||a.n-b.n:a.n-b.n);
-  $("rader").innerHTML=r.map(s=>`<li><button data-id="${esc(s.id)}"><span class="st ${s.ngu?"ngu":""} ${st(s)}">${kortH(s)?esc(kortH(s))+" m":s.h?no(s.h)+" m":s.ngu?(s.stor?"Stor":"Liten"):"egen"}</span><span><b>${esc(navn(s))}</b><small>${egetNavn(s)?kilde(s)+". ":""}${STATUS[st(s)]}${s.sikker?"":", mulig"}${s.egen?"":s.ngu?`, ${s.stor?"stor blokk":"blokk"}, ${no(s.km)} km fra Skoganvarre`:`, ${s.a} m², landing ${s.l}°`}${sone(s)?", i skytefeltet":""}${felt[s.id]?.vil?", på turlista":""}</small>${sammendrag(s.id)?`<small style="display:block;color:var(--ink)">${esc(sammendrag(s.id))}</small>`:""}</span></button></li>`).join("")||"<li><p>Ingen steiner passer filteret.</p><button id=\"null2\" style=\"display:block;width:auto;border:1px solid var(--line);border-radius:10px;padding:0 14px\">Nullstill filter</button></li>";
+  $("rader").innerHTML=r.map(s=>`<li><button data-id="${esc(s.id)}"><span class="st ${s.ngu?"ngu":""} ${st(s)}">${kortH(s)?esc(kortH(s))+" m":s.h?no(s.h)+" m":s.ngu?(s.stor?"Stor":"Liten"):"egen"}</span><span><b>${esc(navn(s))}</b><small>${egetNavn(s)?kilde(s)+". ":""}${STATUS[st(s)]}${s.knaus?", trolig knaus":s.sikker?"":", mulig"}${s.egen?"":s.ngu?`, ${s.stor?"stor blokk":"blokk"}, ${no(s.km)} km fra Skoganvarre`:`, ${s.a} m², landing ${s.l}°`}${sone(s)?", i skytefeltet":""}${felt[s.id]?.vil?", på turlista":""}</small>${sammendrag(s.id)?`<small style="display:block;color:var(--ink)">${esc(sammendrag(s.id))}</small>`:""}</span></button></li>`).join("")||"<li><p>Ingen steiner passer filteret.</p><button id=\"null2\" style=\"display:block;width:auto;border:1px solid var(--line);border-radius:10px;padding:0 14px\">Nullstill filter</button></li>";
   const om=p.w==="omr";$("omrvis").hidden=!om;$("steinvis").hidden=om;for(const b of $("visning").children)b.setAttribute("aria-pressed",(b.dataset.w==="omr")===om);if(om&&!$("liste").hidden)tegnOmr();
   $("filter").innerHTML=Object.entries({alle:"Alle",...STATUS}).map(([k,n])=>`<button data-f="${k}" aria-pressed="${k===p.f}">${n}</button>`).join("");
 }
 $("filter").onclick=e=>{const f=e.target.dataset.f;if(f){p.f=f;huskP();tegn()}};
-const kilder=()=>{$("kilde").innerHTML=Object.entries({alle:"Alle kilder",funn:"Fra høydedata",ngu:"NGU-kart"}).map(([k,n])=>`<button data-kl="${k}" aria-pressed="${k===p.k}">${n}</button>`).join("")};kilder();
+const kilder=()=>{$("kilde").innerHTML=Object.entries({alle:"Alle kilder",laser:"Laserblokker",funn:"Eldre treff",ngu:"NGU-kart"}).map(([k,n])=>`<button data-kl="${k}" aria-pressed="${k===p.k}">${n}</button>`).join("")};kilder();
 $("kilde").onclick=e=>{const k=e.target.dataset.kl;if(k){p.k=k;huskP();kilder();tegn()}};
 const nullstill=()=>{Object.assign(p,{f:"alle",k:"alle",tur:false,kval:"",fra:"",til:"",gatt:"",skyF:""});sok="";huskP();filterFelt();kilder();tegn()};
 function filterFelt(){$("sok").value=sok;$("fKval").value=p.kval;$("fFra").value=p.fra;$("fTil").value=p.til;$("fGatt").value=p.gatt;$("fSky").value=p.skyF;$("fTur").checked=!!p.tur}
@@ -377,8 +749,8 @@ async function slettDok(id){const d={borte:Date.now()};clearTimeout(ko[id]?.t);a
 const slettFil=b=>{(b.fil||!/^f/.test(b.id)||F)&&assets?.delete(F?b.id:b.fil||b.id).catch(()=>{})};
 const melding=t=>{if($("lagret"))$("lagret").textContent=t};
 function lukk(){if(!valgt)return;valgt=null;omrAapen=null;$("ark").hidden=true;visGps();tegn()}
-const ark=new Image();ark.src="utsnitt3.png";
-function utsnitt(s){STEINER.length&&["c0","c1"].forEach((c,j)=>{const g=$(c)?.getContext("2d");if(g)g.drawImage(ark,(s.n-1)%8*160+j*80,Math.floor((s.n-1)/8)*80,80,80,0,0,80,80)})}
+const ark=new Image(),ark2=new Image();ark.src="utsnitt3.png";ark2.src="laser.webp";const arkFor=s=>s.laser?ark2:ark;
+function utsnitt(s){STEINER.length&&["c0","c1"].forEach((c,j)=>{const g=$(c)?.getContext("2d");if(g)g.drawImage(arkFor(s),(s.laser?(s.nr-1)%16:(s.n-1)%8)*160+j*80,Math.floor((s.laser?(s.nr-1)/16:(s.n-1)/8))*80,80,80,0,0,80,80)})}
 let aapenLinje=null,feilet={};
 const knapper=(navn,valg,paa,attr)=>`<div class="grp"><span>${navn}</span><div class="valg" role="group" aria-label="${navn}">${valg.map(v=>`<button ${attr} data-v="${v}" aria-pressed="${paa(v)}">${v}</button>`).join("")}</div></div>`;
 const punkter=a=>liste(a).map(Number).filter(Number.isFinite);
@@ -460,7 +832,7 @@ function aapneO(o){const id=o.id||"o"+Date.now(),ids=o.s.map(s=>s.id);valgt=id;o
 // GPX-fil. Lagring av .gpx direkte støttes ikke her, så filen pakkes i en zip.
 const xml=s=>esc(String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,""));
 function gpx(L,tittel){const P=new Set(L.map(s=>felt[s.id]?.parkering)),w=(q,n,d,t)=>`<wpt lat="${q.lat.toFixed(6)}" lon="${q.lng.toFixed(6)}"><name>${xml(n)}</name><desc>${xml(d)}</desc><type>${t}</type></wpt>`;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Buldrefinner Skoganvarre" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${xml(tittel)}</name><time>${new Date().toISOString().slice(0,19)}Z</time></metadata>\n`+[...L.map(s=>{const d=felt[s.id]||{},z=sone(s),v=liste(d.vender);return w(s,navn(s)+(z?z==="leir"?" (militær leir)":" (skytefelt)":""),[z&&(z==="leir"?"Inne på Porsangmoen leir, avklar med Forsvaret først":"I skytefeltet, sjekk skytevarselet"),egetNavn(s)&&kilde(s),STATUS[st(s)]+(s.sikker?"":", mulig treff"),sammendrag(s.id)||s.h&&"Målt høyde "+no(s.h)+" m",v.length&&"Vender mot "+v.join(", "),d.gangtid&&"Gangtid "+d.gangtid.toLowerCase(),d.adkomst,d.notat].filter(Boolean).join(". "),"Buldrestein")}),...parker().filter(q=>P.has(q.id)).map(q=>w(q,"P "+q.navn,"Parkering","Parkering"))].join("\n")+"\n</gpx>\n"}
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Buldrefinner Skoganvarre" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${xml(tittel)}</name><time>${new Date().toISOString().slice(0,19)}Z</time></metadata>\n`+[...L.map(s=>{const d=felt[s.id]||{},z=sone(s),v=liste(d.vender);return w(s,navn(s)+(z?z==="leir"?" (militær leir)":" (skytefelt)":""),[z&&(z==="leir"?"Inne på Porsangmoen leir, avklar med Forsvaret først":"I skytefeltet, sjekk skytevarselet"),egetNavn(s)&&kilde(s),STATUS[st(s)]+(s.knaus?", trolig knaus":s.sikker?"":", mulig treff"),sammendrag(s.id)||s.h&&"Målt høyde "+no(s.h)+" m",v.length&&"Vender mot "+v.join(", "),d.gangtid&&"Gangtid "+d.gangtid.toLowerCase(),d.adkomst,d.notat].filter(Boolean).join(". "),"Buldrestein")}),...parker().filter(q=>P.has(q.id)).map(q=>w(q,"P "+q.navn,"Parkering","Parkering"))].join("\n")+"\n</gpx>\n"}
 function zip(navn,tekst){const e=new TextEncoder(),n=e.encode(navn),d=e.encode(tekst),t=new Date();let c=-1;for(const b of d){c^=b;for(let k=0;k<8;k++)c=c>>>1^(c&1?0xedb88320:0)}c=~c>>>0;
   const u=(v,k)=>Array.from({length:k},(_,i)=>v/2**(8*i)&255),felles=[...u(20,2),...u(0x800,2),...u(0,2),...u(t.getHours()<<11|t.getMinutes()<<5|t.getSeconds()>>1,2),...u(t.getFullYear()-1980<<9|t.getMonth()+1<<5|t.getDate(),2),...u(c,4),...u(d.length,4),...u(d.length,4),...u(n.length,2),...u(0,2)];
   const h=[...u(0x04034b50,4),...felles,...n],s=[...u(0x02014b50,4),...u(20,2),...felles,...u(0,2),...u(0,2),...u(0,2),...u(0,4),...u(0,4),...n];
@@ -492,7 +864,7 @@ async function hentData(fil){const si=x=>$("flyttM").textContent=x;if(!fil)retur
   try{d=JSON.parse(await fil.text())}catch{return si("Filen kunne ikke leses.")}
   if(d?.format!=="buldrefinner"||typeof d.steiner!=="object"||!d.steiner)return si("Dette er ikke en fil fra Buldrefinner.");if(d.versjon!==1)return si("Filen er laget av en nyere versjon.");
   si("Henter …");let n=0,nb=0,feil=0;
-  for(const [id,inn] of Object.entries(d.steiner)){if(!/^[snepo][\w]{1,40}$/.test(id)||!inn||typeof inn!=="object")continue;const mine=felt[id],ny=slaaSammen(mine,inn);
+  for(const [id,inn] of Object.entries(d.steiner)){if(!/^[bsnepo][\w]{1,40}$/.test(id)||!inn||typeof inn!=="object")continue;const mine=felt[id],ny=slaaSammen(mine,inn);
     for(const b of liste(ny.bilder)){const raa=d.bilder?.[b.id];if(F?F.har(b.id):b.fil||!/^f/.test(b.id))continue;if(typeof raa!=="string"||!/^data:image\/(jpeg|png|webp);base64,/.test(raa)){feil++;continue}
       try{const s=atob(raa.slice(raa.indexOf(",")+1)),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const blob=new Blob([u],{type:raa.slice(5,raa.indexOf(";"))});if(F)await F.legg(b.id,blob);else b.fil=(await assets.upload(blob)).id;nb++}catch{feil++}}
     const vekk=new Set(liste(ny.slettet));for(const b of bilder(id))if(ny.borte||vekk.has(b.id))slettFil(b);
@@ -518,9 +890,9 @@ function aapne(id){
   <p class="lite">Kilde: ${kilde(s)}${hoppet?". "+hoppet:""}</p>
   <p id="gps" role="status"></p><div id="varsel"></div>
   <div class="rad"><button data-a="vil" id="vil"></button><button data-a="neste">Nærmeste ubesøkte</button></div>
-  ${s.egen?"":(s.ngu?`<p>${s.stor?"<b>Stor blokk</b>, over ca. 10 m³":"<b>Blokk</b>, under ca. 10 m³"}, kartlagt av NGU. ${no(s.km)} km fra Skoganvarre. Merket ligger i midten av bildene.</p>`:`<div class="tall"><div><b>${no(s.h)} m</b>målt høyde</div><div><b>${s.a} m²</b>flate</div><div><b>${s.l}°</b>landing</div></div>`)+`
-  <div class="par"><figure><canvas id="c0" width="80" height="80"></canvas><figcaption>Med trær, 40 × 40 m</figcaption></figure><figure><canvas id="c1" width="80" height="80"></canvas><figcaption>Bakken uten trær</figcaption></figure></div>
-  <p>${s.ngu?"Posisjonen er oppgitt med ca. 4 m nøyaktighet. Let litt rundt punktet.":s.sikker?"Tydelig blokkform i bakken.":"Mulig stein, men kan like gjerne være en knaus."}</p>`}
+  ${s.egen?"":(s.ngu?`<p>${s.stor?"<b>Stor blokk</b>, over ca. 10 m³":"<b>Blokk</b>, under ca. 10 m³"}, kartlagt av NGU. ${s.h?`Målt til ca. ${no(s.h)} m i laserpunktene. `:""}${no(s.km)} km fra Skoganvarre. Merket ligger i midten av bildene.</p>`:`<div class="tall"><div><b>${no(s.h)} m</b>målt høyde</div><div><b>${s.a} m²</b>flate</div><div><b>${s.l}°</b>landing</div></div>${s.laser?`<p>Ca. ${s.v<1000?s.v+" m":no(s.v/1000)+" km"} til nærmeste vei i luftlinje.</p>`:""}`)+`
+  <div class="par"><figure><canvas id="c0" width="80" height="80"></canvas><figcaption>${s.laser?"Med trær, 20 × 20 m":"Med trær, 40 × 40 m"}</figcaption></figure><figure><canvas id="c1" width="80" height="80"></canvas><figcaption>${s.laser?"Laveste laserpunkt":"Bakken uten trær"}</figcaption></figure></div>
+  <p>${s.laser?"Fargene viser høyde over bakken, fra mørkeblått på bakken til gult ved 4 m og over. ":""}${s.ngu?"Posisjonen er oppgitt med ca. 4 m nøyaktighet. Let litt rundt punktet.":s.laser?(s.sikker?"Sikker blokk: bratte sider, fast overflate og sterk refleks, som stein.":"Mulig blokk. Formen passer, men refleksen eller omgivelsene gjør den usikker.")+(s.to?" Sett i to laserskanninger, fra ulike år.":" Sett i én skanning."):s.maalt?"Også funnet i laserpunktene, som ga denne høyden.":s.knaus?"Trolig knaus: ligner mer på fjell i dagen enn på en løs blokk. Vurdert fra terrengbildet.":s.sikker?"Tydelig blokkform i bakken.":"Mulig stein, men kan like gjerne være en knaus."}</p>`}
   <div class="rad" id="sv">${Object.entries(STATUS).map(([k,n])=>`<button data-s="${k}">${n}</button>`).join("")}</div>
   <h3>Bilder</h3><div id="bilder"></div><div class="rad" id="filboks" style="margin:0"><label class="fil">Ta bilde<input type="file" id="kamera" accept="image/*" capture="environment"></label><label class="fil">Velg bilder<input type="file" id="fil" accept="image/*" multiple></label></div><p class="lite" id="ingenBilder">Bilder kan ikke lagres akkurat nå.</p>
   <div id="reg"><h3>Registrer</h3><div id="felter"></div><h3>Linjer</h3><div id="linjer"></div><button data-a="nylinje">Legg til linje</button></div>
@@ -529,7 +901,7 @@ function aapne(id){
   <h3>Sol og vær</h3><div id="sol"></div>
   <h3>Adkomst</h3><div id="adkomst"></div><div class="grp"><span>Beskrivelse</span><input type="text" id="adk" aria-label="Beskrivelse av adkomst" placeholder="Sti, landemerker, bekk som må krysses" value="${esc(d.adkomst)}"></div>
   <h3>Plass</h3><div id="plass"></div>${s.egen?'<button id="slett">Slett egen stein</button>':""}`;
-  $("ark").hidden=false;$("ark").scrollTop=0;if(!s.egen)ark.complete?utsnitt(s):ark.addEventListener("load",()=>valgt===id&&utsnitt(s),{once:true});
+  $("ark").hidden=false;$("ark").scrollTop=0;if(!s.egen)arkFor(s).complete?utsnitt(s):arkFor(s).addEventListener("load",()=>valgt===id&&utsnitt(s),{once:true});
   $("x").onclick=lukk;oppdater();visGps();if(vent[id])melding(VENTER);tegn();
   map.panTo(map.unproject(map.project([s.lat,s.lng]).add([0,map.getSize().y*.32])),{animate:false});
   $("navn").oninput=e=>{lagre(id,{navn:e.target.value},700);tegn()};$("navn").onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
@@ -628,8 +1000,8 @@ $("ny").addEventListener("click",()=>{if(plassPaa()&&!vilHa)gpsPaa();visGps()});
 $("her").onclick=()=>{if(!pos)return;if(!map.options.maxBounds.contains(pos.ll)){gpsFeil("Du er utenfor kartet.");return}map.fire("click",{latlng:L.latLng(pos.ll)})};
 
 // Kart uten nett
-async function kartStatus(){const n=await F.kartAntall();$("kartM").textContent=n===null?"Kan ikke lagre kart i denne nettleseren.":n>=60?"Hele kartet ligger på telefonen.":`${n} av 60 kartbilder ligger på telefonen. Last ned resten mens du har nett.`;$("kartB").hidden=n===null||n>=60}
-$("kartB").onclick=async()=>{$("kartB").disabled=true;$("kartP").hidden=false;const feil=await F.lastKart(n=>{$("kartP").value=n;$("kartM").textContent=`Laster ned, ${n} av 60 …`});$("kartP").hidden=true;$("kartB").disabled=false;await kartStatus();if(feil)$("kartM").textContent+=` ${feil} gikk ikke. Sjekk nettet og prøv igjen.`};kartStatus();
+async function kartStatus(){const n=await F.kartAntall();$("kartM").textContent=n===null?"Kan ikke lagre kart i denne nettleseren.":n>=101?"Hele kartet ligger på telefonen.":`${n} av 101 kartbilder ligger på telefonen. Last ned resten mens du har nett.`;$("kartB").hidden=n===null||n>=60}
+$("kartB").onclick=async()=>{$("kartB").disabled=true;$("kartP").hidden=false;const feil=await F.lastKart(n=>{$("kartP").value=n;$("kartM").textContent=`Laster ned, ${n} av 101 …`});$("kartP").hidden=true;$("kartB").disabled=false;await kartStatus();if(feil)$("kartM").textContent+=` ${feil} gikk ikke. Sjekk nettet og prøv igjen.`};kartStatus();
 F.start($);
 
 skyVis();kartlag();map.fitBounds(L.latLngBounds(FUNN.filter(s=>s.sikker&&s.n<35).map(s=>[s.lat,s.lng])),{padding:[20,20]});tegn();

@@ -20,7 +20,7 @@ const downloads={save:async({filename,data})=>{const type=filename.endsWith(".js
   const a=document.createElement("a");a.href=URL.createObjectURL(fil);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return{status:"saved"}}};
 window.claude={use:async n=>({db,assets,downloads})[n]||null};
 
-const KART=["topo","bakke"].flatMap(l=>["o","v",...[0,1,2,3].flatMap(i=>[0,1,2,3,4,5,6].map(j=>i+"_"+j))].map(s=>new URL(`kart/${l}_${s}.jpg`,location.href).href));
+const KART=["topo","bakke"].flatMap(l=>["o","v",...[0,1,2,3].flatMap(i=>[0,1,2,3,4,5,6].map(j=>i+"_"+j))].map(s=>`${l}_${s}.jpg`)).concat(["o","0_0","1_0","2_0","3_0","0_1","1_1","2_1","3_1","0_2","1_2","2_2","3_2","4_2","0_3","1_3","2_3","3_3","4_3","1_4","2_4","3_4","4_4","1_5","2_5","3_5","4_5","1_6","2_6","3_6","4_6","1_7","2_7","3_7","4_7","5_7","1_8","2_8","3_8","4_8","5_8"].map(k=>`foto_${k}.webp`)).map(f=>new URL("kart/"+f,location.href).href);
 const kart=()=>window.caches?caches.open("kart-1"):Promise.reject();
 window.FELTAPP={url:id=>adresser.get(id)||"",har:id=>adresser.has(id),legg,
   hent:async id=>{const b=await gjor("bilder","readonly",s=>s.get(id));if(!b)throw 0;return new Blob([b.data],{type:b.type})},
