@@ -38,7 +38,7 @@ nav{display:flex;border-top:1px solid var(--line)}nav button{flex:1;border:0;bor
 .tall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px;font-size:13px;color:var(--dim)}.tall b{display:block;font-size:22px;line-height:1.2;color:var(--ink)}
 .par{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.par figure{margin:0}.par canvas{width:100%;aspect-ratio:1;border-radius:8px;display:block}.par figcaption{font-size:14px;color:var(--dim)}
 textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
-#om a,#ark a{color:var(--red);font-weight:600;display:inline-block;padding:10px 0}#lagret{font-size:14px;color:var(--dim)}
+#ark a.fly{border:1px solid var(--line);border-radius:8px;padding:10px 12px;text-decoration:none}#om a,#ark a{color:var(--red);font-weight:600;display:inline-block;padding:10px 0}#lagret{font-size:14px;color:var(--dim)}
 #ark .grp{margin:0 0 12px}#ark .grp>span{display:block;font-size:14px;color:var(--dim);margin-bottom:4px}.valg{display:flex;flex-wrap:wrap;gap:6px}.valg button{padding:0 12px;font-size:15px}
 #ark #navn{flex:1;font-size:20px;font-weight:700}#ark #navn::placeholder{color:var(--dim);font-weight:400;font-size:17px;opacity:1}#ark header{gap:10px}#ark #lagret{text-align:right;max-width:84px;line-height:1.25}
 input[type=text],input[type=date],#ark select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:inherit;font:inherit}
@@ -99,6 +99,7 @@ progress{width:100%;height:12px;accent-color:var(--red)}
 <h2>Skytefeltet (rosa grense)</h2><p>Mange av steinene ligger i Porsangmoen og Halkavarre skyte- og øvingsfelt. Forsvarsbygg skriver at ferdsel kan være livsfarlig under militær aktivitet, og fraråder å gå i nedslagsfeltet, som er merket med røde trekantskilt. Nedslagsfeltet er ikke tegnet på dette kartet. Sjekk skytevarselet hver gang, og følg skiltene.</p><p><a href="https://www.forsvarsbygg.no/eiendomsforvaltning/skyte-og-ovningsfelt/porsangmoen-halkavarre" target="_blank" rel="noopener">Åpne skytevarselet</a><br>Skytefeltet: <a href="tel:+4747465792">474 65 792</a>. Daghavende offiser: <a href="tel:+4745403335">454 03 335</a>.</p>
 <h2>Planlegge tur</h2><p>Trykk «Vil besøke» på steinene du er interessert i, og «Turliste» på kartet for å se bare dem. «Nærmeste ubesøkte» tar deg videre fra steinen du står ved. Avstander er i luftlinje.</p>
 <h2>Områder</h2><p>Steiner med høyst 300 m til nærmeste nabo samles i et område. «Ikke stein» regnes ikke med, og mulige treff bare når de er slått på i lista. En stein som ligger alene, vises først når den er bekreftet. Gi området et navn ved å trykke på det.</p>
+<h2>Flyfoto</h2><p>Knappene på steinen åpner kartet til FINN. Viser det vanlige farger når du har valgt infrarødt, eller bare hvitt, mangler det bildet der. Prøv da en annen årgang under «Historiske». Gamle bilder kan ligge noen meter feil.</p>
 <h2>Sol og vær</h2><p>Velg hvilken vei veggen vender, og dato. Soltidene er regnet ut for en loddrett vegg med flat horisont. Åser, skog og skyer er ikke med, så veggen kan få mindre sol enn det står. Tidene følger klokka på telefonen.</p>
 <h2>Ta med steinene i en kartapp</h2><p>Del GPX-filen rett til kartappen, eller arkiver den i Filer og åpne den derfra. Last ned kartet i appen før du mister dekningen. Filen oppdateres ikke av seg selv, så lag en ny når du har endret noe.</p>
 <h2>Registrere i felt</h2><p>Trykk på en stein, gi den et navn om du vil, og velg det som passer. Trykk en gang til for å fjerne et valg. Alt, også bilder, lagres på telefonen og virker uten dekning.</p>
@@ -405,7 +406,11 @@ function tegnLinjer(){const id=valgt,B=bilder(id);
     <div class="rad" style="margin:0"><button data-a="ferdig">Ferdig</button><button data-a="slettlinje">Slett linje</button></div></div>`:""}</div>`}).join("")}
 function tegnBilder(){const id=valgt,f=feilet[id]?.length;
   $("bilder").innerHTML=(bilder(id).length?`<div class="bilder">${bilder(id).map((b,i)=>`<button data-a="stor" data-b="${esc(b.id)}" aria-label="Åpne bilde ${i+1}">${bildeSvg(id,b,{kutt:true})}</button>`).join("")}</div>`:"")+(f?`<p>${f} ${f===1?"bilde":"bilder"} ${F?"er ikke lagret ennå. Hold appen åpen.":"ble ikke lastet opp. Hold siden åpen til du har nett."} <button data-a="igjen">Prøv igjen</button></p>`:"");$("filboks").hidden=!assets;$("ingenBilder").hidden=!!assets}
-function tegnPlass(){const s=alle().find(x=>x.id===valgt);if(!s)return;const pos=s.lat.toFixed(6)+","+s.lng.toFixed(6);
+// Flyfoto åpnes hos FINN. 1975 er delt i en sørlig og en nordlig serie, og 1958 rekker ikke helt nord.
+const flyfoto=s=>[["Infrarødt 2016","historicalm-Finnmark-CIR-2016@h",19],["Infrarødt 2024","historicalm-Finnmark-CIR-2024@h",19],["Nyeste i farger","norortho",19],
+  ...(s.lat<69.8655?[["1975","historicalm-Porsanger-sor-1975@h",18]]:s.lng<25.055?[["1975","historicalm-Porsanger-nord-1975@h",18]]:[]),...(s.lat<69.89?[["1958","historicalm-Karasjok-1958@h",18]]:[])]
+  .map(([n,m,z])=>`<a class="fly" href="https://kart.finn.no/?lng=${s.lng.toFixed(6)}&lat=${s.lat.toFixed(6)}&zoom=${z}&mapType=${encodeURIComponent(m)}" target="_blank" rel="noopener">${n}</a>`).join("");
+function tegnPlass(){const s=alle().find(x=>x.id===valgt);if(!s)return;$("flyfoto").innerHTML=`<div class="rad" style="margin:0">${flyfoto(s)}</div><p class="lite" style="margin:8px 0 0">Åpnes hos FINN med steinen midt i bildet. I infrarødt er stein og bart berg turkis, og planter røde. Krever dekning.</p>`;const pos=s.lat.toFixed(6)+","+s.lng.toFixed(6);
   $("plass").innerHTML=`<div class="rad" style="margin:0"><button data-a="flytt">Flytt punkt</button>${s.fra?'<button data-a="tilbake">Tilbakestill plass</button>':""}</div>${s.fra?`<p class="lite" style="margin:8px 0 0">Flyttet ${Math.round(map.distance(s.fra,[s.lat,s.lng]))} m fra opprinnelig plass.</p>`:""}<a href="https://www.google.com/maps/search/?api=1&query=${pos}" target="_blank" rel="noopener">Åpne i Google Maps</a><p>${pos}</p>`}
 const mapsKjor=q=>`<a href="https://www.google.com/maps/dir/?api=1&destination=${q.lat.toFixed(6)},${q.lng.toFixed(6)}&travelmode=driving" target="_blank" rel="noopener">Kjør til parkeringen</a>`;
 const GANG=["Under 5 min","5–15 min","15–30 min","30–60 min","Over 1 time"],SKYURL="https://www.forsvarsbygg.no/eiendomsforvaltning/skyte-og-ovningsfelt/porsangmoen-halkavarre";
@@ -520,6 +525,7 @@ function aapne(id){
   <h3>Bilder</h3><div id="bilder"></div><div class="rad" id="filboks" style="margin:0"><label class="fil">Ta bilde<input type="file" id="kamera" accept="image/*" capture="environment"></label><label class="fil">Velg bilder<input type="file" id="fil" accept="image/*" multiple></label></div><p class="lite" id="ingenBilder">Bilder kan ikke lagres akkurat nå.</p>
   <div id="reg"><h3>Registrer</h3><div id="felter"></div><h3>Linjer</h3><div id="linjer"></div><button data-a="nylinje">Legg til linje</button></div>
   <h3>Notat</h3><textarea id="notat" aria-label="Notat" placeholder="Sikring, forhold, annet">${esc(d.notat)}</textarea>
+  <h3>Flyfoto</h3><div id="flyfoto"></div>
   <h3>Sol og vær</h3><div id="sol"></div>
   <h3>Adkomst</h3><div id="adkomst"></div><div class="grp"><span>Beskrivelse</span><input type="text" id="adk" aria-label="Beskrivelse av adkomst" placeholder="Sti, landemerker, bekk som må krysses" value="${esc(d.adkomst)}"></div>
   <h3>Plass</h3><div id="plass"></div>${s.egen?'<button id="slett">Slett egen stein</button>':""}`;
