@@ -1000,7 +1000,7 @@ $("ny").addEventListener("click",()=>{if(plassPaa()&&!vilHa)gpsPaa();visGps()});
 $("her").onclick=()=>{if(!pos)return;if(!map.options.maxBounds.contains(pos.ll)){gpsFeil("Du er utenfor kartet.");return}map.fire("click",{latlng:L.latLng(pos.ll)})};
 
 // Kart uten nett
-async function kartStatus(){const n=await F.kartAntall();$("kartM").textContent=n===null?"Kan ikke lagre kart i denne nettleseren.":n>=101?"Hele kartet ligger på telefonen.":`${n} av 101 kartbilder ligger på telefonen. Last ned resten mens du har nett.`;$("kartB").hidden=n===null||n>=60}
+async function kartStatus(){const n=await F.kartAntall();$("kartM").textContent=n===null?"Kan ikke lagre kart i denne nettleseren.":n>=101?"Hele kartet ligger på telefonen.":`${n} av 101 kartbilder ligger på telefonen. Last ned resten mens du har nett.`;$("kartB").hidden=n===null||n>=101}
 $("kartB").onclick=async()=>{$("kartB").disabled=true;$("kartP").hidden=false;const feil=await F.lastKart(n=>{$("kartP").value=n;$("kartM").textContent=`Laster ned, ${n} av 101 …`});$("kartP").hidden=true;$("kartB").disabled=false;await kartStatus();if(feil)$("kartM").textContent+=` ${feil} gikk ikke. Sjekk nettet og prøv igjen.`};kartStatus();
 F.start($);
 
