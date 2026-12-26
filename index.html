@@ -28,12 +28,13 @@ nav{display:flex;border-top:1px solid var(--line)}nav button{flex:1;border:0;bor
 .treff{width:34px;height:34px;display:grid;place-items:center;justify-content:center;white-space:nowrap}
 .pin{display:grid;place-items:center;min-width:14px;height:14px;border-radius:7px;border:1.5px solid #fff;color:#fff;font-weight:700;font-size:11px;line-height:1;box-shadow:0 1px 3px #0008;background:#1457c2}
 .pin.navn{height:20px;padding:0 5px;border-radius:10px}.pin.ngu,.st.ngu{background:#7b3fa3}.pin.ngu{border-radius:4px;min-width:10px;height:10px}.pin.ngu.stor{min-width:14px;height:14px}.pin.ngu.navn{height:20px;border-radius:5px}
+.hj{position:relative;display:block;--c:#4d9bff}.hj.ngu{--c:#c07be8}.hj.knaus{--c:#a9bbd6}.hj.verifisert{--c:#35c97a;background:none!important}.hj.avvist{--c:#aab0b8;background:none!important}.hj.valgt{--c:#ff6a3d}.hj svg{display:block;width:100%;height:100%;overflow:visible}.hj path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}.hj .u{stroke:#000c;stroke-width:6}.hj .o{stroke:var(--c);stroke-width:3}.hj.tre .o{stroke-dasharray:4 5}.hj .pin{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%)}
 .pin.tre{border-style:dashed}.pin.knaus.ubesokt{background:#6f86a8}.verifisert{background:#14713a!important}.avvist{background:#62676e!important}.pin.valgt{outline:3px solid #d63a12}
 .rader{list-style:none;margin:0 auto;padding:0}
 .rader button{width:100%;display:grid;grid-template-columns:60px 1fr;gap:12px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0;font-weight:400}
 .st{border-radius:8px;color:#fff;font-weight:700;text-align:center;padding:9px 0;background:#1457c2}
 .rader b{display:block}.rader small{color:var(--dim);font-size:14px}.rader .sc{font-size:22px;font-weight:700}
-#ark{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:auto;max-height:70%;overflow-y:auto;background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -4px 24px #0006;padding:0 16px 24px;z-index:10}
+#ark{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:auto;max-height:62%;overflow-y:auto;background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -4px 24px #0006;padding:0 16px 24px;z-index:10}
 #ark header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg);padding:12px 0 8px}#ark h2{font-size:22px;margin:0}#ark h3{font-size:16px;margin:14px 0 6px}
 .tall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px;font-size:13px;color:var(--dim)}.tall b{display:block;font-size:22px;line-height:1.2;color:var(--ink)}
 .par{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.par figure{margin:0}.par canvas{width:100%;aspect-ratio:1;border-radius:8px;display:block}.par figcaption{font-size:14px;color:var(--dim)}
@@ -87,7 +88,7 @@ progress{width:100%;height:12px;accent-color:var(--red)}
 <div class="rad" style="margin-bottom:6px"><button id="gpxT">GPX av turlista</button><button id="gpxL">GPX av denne lista</button></div><p class="lite" id="gpxM" role="status"></p>
 <ul id="rader" class="rader"></ul></div></section>
 <section id="om" hidden><h1>Mer</h1>
-<h2>Kart uten nett</h2><p id="kartM" role="status"></p><progress id="kartP" max="219" value="0" hidden></progress><div class="rad"><button id="kartB">Last ned kartet (77 MB)</button></div>
+<h2>Kart uten nett</h2><p id="kartM" role="status"></p><progress id="kartP" max="227" value="0" hidden></progress><div class="rad"><button id="kartB">Last ned kartet (69 MB)</button></div>
 <h2>Hent og send</h2><p>Før tur: trykk «Send til feltappen» under Om i Buldrefinner i Claude, arkiver filen i Filer, og hent den her. Etter tur: send herfra, og hent filen i Claude. Det du registrerer, ligger bare på denne telefonen til du sender det, så send etter hver tur.</p>
 <div class="rad"><button id="sendB">Send til Claude</button><label class="fil">Hent fra Claude<input type="file" id="hentB" accept=".json,application/json"></label></div><p class="lite" id="flyttM" role="status"></p>
 <h2>Om treffene</h2>
@@ -96,7 +97,7 @@ progress{width:100%;height:12px;accent-color:var(--red)}
 <h2>Laserblokker</h2><p>369 blokker funnet direkte i laserpunktene fra flyskanning, 222 sikre og 147 mulige. Søket bruker det laveste siste ekkoet i hver rute på en halv meter, så løv og greiner stort sett faller bort. Bygninger og veier er tatt ut. En sikker blokk har også sterk refleks, som stein, og har ikke vokst mellom skanningene.</p><p>Claude har sett gjennom alle treffene i terrengbildet, men de er ikke sjekket ute. I en stikkprøve på 21 treff var steinen synlig på flyfoto for omtrent to av tre. De fleste andre lå under trær. Steiner under ca. 1,5 m og steiner i tett skog kan mangle.</p>
 <h2>Eldre treff</h2><p>54 treff fra en modell som bare så på bakkemodellen. To av dem er også funnet i laserpunktene. 16 ligner mer på fjell i dagen og er merket «trolig knaus». Mulige treff vises når du slår dem på i lista.</p>
 <h2>Flyfoto som bakgrunn</h2><p>Fargene er fra Kartverkets flybilder fra 2024 (©Kartverket). De dekker ca. 11 km² rundt Porsangmoen. Resten viser vanlig kart. Selve leiren er klippet ut.</p>
-<h2>Laserbilde</h2><p>Laget av laserskanningene fra 2019 og 2020 (©Kartverket), og dekker hele søkeområdet. Gråtonen viser hvor sterkt bakken og trærne kastet laserlyset tilbake. Trær, vann, asfalt og en del myr er mørke. Skyggene er lagt til fra de laveste laserpunktene, med lys fra nordvest, så større steiner ofte får en lys og en mørk side. Vann kan ha striper eller lyse flekker. Selve leiren er klippet ut.</p>
+<h2>Laserkart og steinbilder</h2><p>Laget av laserpunktene fra 2019 og 2020 (©Kartverket). Laserkartet dekker hele søkeområdet. Oransje er harde flater som stikker minst en halv meter opp og gir sterk refleks. Grønt er trær og busker, og grått er åpen bakke. Oransje er ikke et sikkert tegn på stein: knauser, bergkanter og enkelte tette trær kan også bli oransje. Kjente bygninger er holdt utenfor på kartet. Selve leiren er klippet ut.</p>
 <h2>Satellittbilde</h2><p>Hentes fra Esri World Imagery (Wayback) og krever dekning. Ved Skoganvarre er bildet fra 5. august 2024, med ca. en halv meters oppløsning. Steiner under trær synes ikke. Bildet kan ligge noen meter feil.</p>
 <h2>Skytefeltet (rosa grense)</h2><p>Mange av steinene ligger i Porsangmoen og Halkavarre skyte- og øvingsfelt. Forsvarsbygg skriver at ferdsel kan være livsfarlig under militær aktivitet, og fraråder å gå i nedslagsfeltet, som er merket med røde trekantskilt. Nedslagsfeltet er ikke tegnet på dette kartet. Sjekk skytevarselet hver gang, og følg skiltene.</p><p><a href="https://www.forsvarsbygg.no/eiendomsforvaltning/skyte-og-ovningsfelt/porsangmoen-halkavarre" target="_blank" rel="noopener">Åpne skytevarselet</a><br>Skytefeltet: <a href="tel:+4747465792">474 65 792</a>. Daghavende offiser: <a href="tel:+4745403335">454 03 335</a>.</p>
 <h2>Planlegge tur</h2><p>Trykk «Vil besøke» på steinene du er interessert i, og «Turliste» på kartet for å se bare dem. «Nærmeste ubesøkte» tar deg videre fra steinen du står ved. Avstander er i luftlinje.</p>
@@ -686,7 +687,7 @@ function kartlag(){
 }
 // Bare detaljbildene som er i utsnittet holdes i minnet.
 function detaljer(){const v=map.getBounds(),z=map.getZoom();for(const [i,j,b] of BITER){const k=i+"_"+j,inne=z>=14&&v.intersects(b);if(inne&&!bit[k])bit[k]=L.imageOverlay(`kart/${grunn()}_${k}.jpg`,b,{pane:"detalj"}).addTo(map);else if(!inne&&bit[k]){bit[k].remove();delete bit[k]}}
-  const B=BILDELAG[p.lag];if(B)for(const [k,b] of [["o",B[0].o],...B[0].b]){const inne=k==="o"?z<B[1]:z>=B[1]&&v.intersects(b);if(inne&&!foto[k])foto[k]=L.imageOverlay(`kart/${p.lag}_${k}.webp`,b,{pane:"foto"}).addTo(map);else if(!inne&&foto[k]){foto[k].remove();delete foto[k]}}}
+  const B=BILDELAG[p.lag];if(B)for(const [k,b] of [["o",B[0].o],...B[0].b]){const inne=k==="o"?z<B[1]:z>=B[1]&&v.intersects(b);if(inne&&!foto[k])foto[k]=L.imageOverlay(`kart/${p.lag==="laser"?"farge":p.lag}_${k}.webp`,b,{pane:"foto"}).addTo(map);else if(!inne&&foto[k]){foto[k].remove();delete foto[k]}}}
 map.on("moveend",detaljer);map.on("zoomend",()=>tegn());
 document.querySelector(".lag").onclick=e=>{const k=e.target.dataset.k;if(k){p.lag=k;huskP();kartlag();const t=k==="foto"&&!map.getBounds().intersects(FOTO.o)?"Flyfotoet dekker bare området rundt Porsangmoen.":k==="sat"&&!navigator.onLine?"Satellittbildet krever dekning.":"";if(t){hint(t);clearTimeout(hintT);hintT=setTimeout(()=>hint(),5000)}}};
 function tegn(){
@@ -694,8 +695,11 @@ function tegn(){
   for(const q of parker())if(z>=12||q.id===valgt)L.marker([q.lat,q.lng],{title:q.navn,zIndexOffset:50,icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,17],html:`<div class="treff"><div class="pin park ${q.id===valgt?"valgt":""}">P</div></div>`})}).addTo(merker).on("click",e=>{L.DomEvent.stop(e);if(!plass&&!flytter)aapne(q.id)});$("antall").textContent=l.length;
   for(const s of l){
     const ap=e=>{L.DomEvent.stop(e);if(!plass&&!flytter)aapne(s.id)};
-    if(s.o&&z>=16)L.polygon(s.o,{color:"#d63a12",weight:2,fillOpacity:.1}).addTo(merker).on("click",ap);
-    L.marker([s.lat,s.lng],{title:navn(s),zIndexOffset:s.id===valgt?900:s.sikker?100:0,icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,z>=16&&s.o?40:17],html:`<div class="treff"><div class="pin ${z>=15||s.id===valgt?"navn":""} ${s.ngu?"ngu"+(s.stor?" stor":""):""} ${st(s)} ${s.sikker&&!s.knaus?"":"tre"} ${s.knaus?"knaus":""} ${felt[s.id]?.vil?"vil":""} ${s.id===valgt||omrAapen?.includes(s.id)?"valgt":""}">${z>=15||s.id===valgt?(kortNavn(s)||(kortH(s)||(s.h?no(s.h):s.ngu?(s.stor?"Stor":"Liten"):"+")).replace("<","&lt;")):""}</div></div>`})}).addTo(merker).on("click",ap);
+    const paa=s.id===valgt,naer=z>=16||paa,merket=z>=15||paa,ring=paa||omrAapen?.includes(s.id)?"valgt":"",art=`${s.ngu?"ngu"+(s.stor?" stor":""):""} ${st(s)} ${s.sikker&&!s.knaus?"":"tre"} ${s.knaus?"knaus":""}`;
+    const pin=`<div class="pin ${merket?"navn":""} ${art} ${felt[s.id]?.vil?"vil":""} ${naer?"":ring}">${merket?(kortNavn(s)||(kortH(s)||(s.h?no(s.h):s.ngu?(s.stor?"Stor":"Liten"):"+")).replace("<","&lt;")):""}</div>`;
+    // Tett på vises bare hjørner rundt steinen, i omtrent riktig størrelse, så den ikke dekkes. Navn eller høyde står under.
+    const px=naer?Math.round(Math.min(150,Math.max(30,(s.a&&!s.egen?2*Math.sqrt(s.a/Math.PI)+3:8)*2**z*256/(40075017*Math.cos(s.lat*Math.PI/180))))):34;
+    L.marker([s.lat,s.lng],{title:navn(s),zIndexOffset:paa?900:s.sikker?100:0,icon:L.divIcon({className:"",iconSize:[px,px],iconAnchor:[px/2,px/2],html:naer?`<div class="hj ${art} ${ring}" style="width:${px}px;height:${px}px"><svg viewBox="0 0 40 40" aria-hidden="true">${["u","o"].map(c=>`<path class="${c}" d="M1 11V1H11M29 1H39V11M39 29V39H29M11 39H1V29"/>`).join("")}</svg>${pin}</div>`:`<div class="treff">${pin}</div>`})}).addTo(merker).on("click",ap);
   }
   const r=l.slice().sort((a,b)=>p.sort==="n"&&pos?map.distance(pos.ll,[a.lat,a.lng])-map.distance(pos.ll,[b.lat,b.lng]):p.sort==="l"?a.l-b.l:p.sort==="h"?hoydeTall(b)-hoydeTall(a):p.sort==="q"?FELT[0][3].indexOf(felt[b.id]?.kvalitet)-FELT[0][3].indexOf(felt[a.id]?.kvalitet)||a.n-b.n:a.n-b.n);
   $("rader").innerHTML=r.map(s=>`<li><button data-id="${esc(s.id)}"><span class="st ${s.ngu?"ngu":""} ${st(s)}">${kortH(s)?esc(kortH(s))+" m":s.h?no(s.h)+" m":s.ngu?(s.stor?"Stor":"Liten"):"egen"}</span><span><b>${esc(navn(s))}</b><small>${egetNavn(s)?kilde(s)+". ":""}${STATUS[st(s)]}${s.knaus?", trolig knaus":s.sikker?"":", mulig"}${s.egen?"":s.ngu?`, ${s.stor?"stor blokk":"blokk"}, ${no(s.km)} km fra Skoganvarre`:`, ${s.a} m², landing ${s.l}°`}${sone(s)?", i skytefeltet":""}${felt[s.id]?.vil?", på turlista":""}</small>${sammendrag(s.id)?`<small style="display:block;color:var(--ink)">${esc(sammendrag(s.id))}</small>`:""}</span></button></li>`).join("")||"<li><p>Ingen steiner passer filteret.</p><button id=\"null2\" style=\"display:block;width:auto;border:1px solid var(--line);border-radius:10px;padding:0 14px\">Nullstill filter</button></li>";
@@ -755,8 +759,10 @@ async function slettDok(id){const d={borte:Date.now()};clearTimeout(ko[id]?.t);a
 const slettFil=b=>{(b.fil||!/^f/.test(b.id)||F)&&assets?.delete(F?b.id:b.fil||b.id).catch(()=>{})};
 const melding=t=>{if($("lagret"))$("lagret").textContent=t};
 function lukk(){if(!valgt)return;valgt=null;omrAapen=null;$("ark").hidden=true;visGps();tegn()}
-const ark=new Image(),ark2=new Image();ark.src="utsnitt3.png";ark2.src="laser.webp";const arkFor=s=>s.laser?ark2:ark;
-function utsnitt(s){STEINER.length&&["c0","c1"].forEach((c,j)=>{const g=$(c)?.getContext("2d");if(g)g.drawImage(arkFor(s),(s.laser?(s.nr-1)%16:(s.n-1)%8)*160+j*80,Math.floor((s.laser?(s.nr-1)/16:(s.n-1)/8))*80,80,80,0,0,80,80)})}
+// Steinbildene ligger i åtte ark med 64 steiner i hvert: ovenfra og fra siden, 240 punkter brede.
+const STEINNR=Object.fromEntries(STEINER.map((s,i)=>[s.id,i]));
+function utsnitt(s){const i=STEINNR[s.id];if(i===undefined)return;const im=new Image();im.onload=()=>{if(valgt!==s.id)return;["c0","c1"].forEach((c,j)=>{const g=$(c)?.getContext("2d");if(!g)return;g.drawImage(im,(i%8)*480+j*240,Math.floor(i%64/8)*240,240,240,0,0,240,240);if(!j)for(const [w,f] of [[5,"#000a"],[2,"#fff"]]){g.lineWidth=w;g.strokeStyle=f;g.lineCap="round";g.stroke(new Path2D("M84 94V84H94M146 84H156V94M156 146V156H146M94 156H84V146"))}})};
+  im.onerror=()=>{if(valgt===s.id&&$("bildeM"))$("bildeM").textContent="Steinbildene er ikke lastet ned ennå, og krever dekning."};im.src=`kart/stein_${i>>6}.webp`}
 let aapenLinje=null,feilet={};
 const knapper=(navn,valg,paa,attr)=>`<div class="grp"><span>${navn}</span><div class="valg" role="group" aria-label="${navn}">${valg.map(v=>`<button ${attr} data-v="${v}" aria-pressed="${paa(v)}">${v}</button>`).join("")}</div></div>`;
 const punkter=a=>liste(a).map(Number).filter(Number.isFinite);
@@ -897,8 +903,9 @@ function aapne(id){
   <p id="gps" role="status"></p><div id="varsel"></div>
   <div class="rad"><button data-a="vil" id="vil"></button><button data-a="neste">Nærmeste ubesøkte</button></div>
   ${s.egen?"":(s.ngu?`<p>${s.stor?"<b>Stor blokk</b>, over ca. 10 m³":"<b>Blokk</b>, under ca. 10 m³"}, kartlagt av NGU. ${s.h?`Målt til ca. ${no(s.h)} m i laserpunktene. `:""}${no(s.km)} km fra Skoganvarre. Merket ligger i midten av bildene.</p>`:`<div class="tall"><div><b>${no(s.h)} m</b>målt høyde</div><div><b>${s.a} m²</b>flate</div><div><b>${s.l}°</b>landing</div></div>${s.laser?`<p>Ca. ${s.v<1000?s.v+" m":no(s.v/1000)+" km"} til nærmeste vei i luftlinje.</p>`:""}`)+`
-  <div class="par"><figure><canvas id="c0" width="80" height="80"></canvas><figcaption>${s.laser?"Med trær, 20 × 20 m":"Med trær, 40 × 40 m"}</figcaption></figure><figure><canvas id="c1" width="80" height="80"></canvas><figcaption>${s.laser?"Laveste laserpunkt":"Bakken uten trær"}</figcaption></figure></div>
-  <p>${s.laser?"Fargene viser høyde over bakken, fra mørkeblått på bakken til gult ved 4 m og over. ":""}${s.ngu?"Posisjonen er oppgitt med ca. 4 m nøyaktighet. Let litt rundt punktet.":s.laser?(s.sikker?"Sikker blokk: bratte sider, fast overflate og sterk refleks, som stein.":"Mulig blokk. Formen passer, men refleksen eller omgivelsene gjør den usikker.")+(s.to?" Sett i to laserskanninger, fra ulike år.":" Sett i én skanning."):s.maalt?"Også funnet i laserpunktene, som ga denne høyden.":s.knaus?"Trolig knaus: ligner mer på fjell i dagen enn på en løs blokk. Vurdert fra terrengbildet.":s.sikker?"Tydelig blokkform i bakken.":"Mulig stein, men kan like gjerne være en knaus."}</p>`}
+  <div class="par"><figure><canvas id="c0" width="240" height="240"></canvas><figcaption>Ovenfra, 20 × 20 m</figcaption></figure><figure><canvas id="c1" width="240" height="240"></canvas><figcaption>Fra siden, 14 m, vest til venstre</figcaption></figure></div>
+  <p class="lite" id="bildeM">Oransje er hard flate som stikker opp, grønt er trær og busker. Fra siden er stein en tett, lys bue. Det er 2 m mellom strekene.</p>
+  <p>${s.ngu?"Posisjonen er oppgitt med ca. 4 m nøyaktighet. Let litt rundt punktet. Er det ingen oransje flekk i nærheten, kan punktet ligge feil eller blokka være lav.":s.laser?(s.sikker?"Sikker blokk: bratte sider, fast overflate og sterk refleks, som stein.":"Mulig blokk. Formen passer, men refleksen eller omgivelsene gjør den usikker.")+(s.to?" Sett i to laserskanninger, fra ulike år.":" Sett i én skanning."):s.maalt?"Også funnet i laserpunktene, som ga denne høyden.":s.knaus?"Trolig knaus: ligner mer på fjell i dagen enn på en løs blokk. Vurdert fra terrengbildet.":s.sikker?"Tydelig blokkform i bakken.":"Mulig stein, men kan like gjerne være en knaus."}</p>`}
   <div class="rad" id="sv">${Object.entries(STATUS).map(([k,n])=>`<button data-s="${k}">${n}</button>`).join("")}</div>
   <h3>Bilder</h3><div id="bilder"></div><div class="rad" id="filboks" style="margin:0"><label class="fil">Ta bilde<input type="file" id="kamera" accept="image/*" capture="environment"></label><label class="fil">Velg bilder<input type="file" id="fil" accept="image/*" multiple></label></div><p class="lite" id="ingenBilder">Bilder kan ikke lagres akkurat nå.</p>
   <div id="reg"><h3>Registrer</h3><div id="felter"></div><h3>Linjer</h3><div id="linjer"></div><button data-a="nylinje">Legg til linje</button></div>
@@ -907,9 +914,10 @@ function aapne(id){
   <h3>Sol og vær</h3><div id="sol"></div>
   <h3>Adkomst</h3><div id="adkomst"></div><div class="grp"><span>Beskrivelse</span><input type="text" id="adk" aria-label="Beskrivelse av adkomst" placeholder="Sti, landemerker, bekk som må krysses" value="${esc(d.adkomst)}"></div>
   <h3>Plass</h3><div id="plass"></div>${s.egen?'<button id="slett">Slett egen stein</button>':""}`;
-  $("ark").hidden=false;$("ark").scrollTop=0;if(!s.egen)arkFor(s).complete?utsnitt(s):arkFor(s).addEventListener("load",()=>valgt===id&&utsnitt(s),{once:true});
+  $("ark").hidden=false;$("ark").scrollTop=0;if(!s.egen)utsnitt(s);
   $("x").onclick=lukk;oppdater();visGps();if(vent[id])melding(VENTER);tegn();
-  map.panTo(map.unproject(map.project([s.lat,s.lng]).add([0,map.getSize().y*.32])),{animate:false});
+  {const k=map.getContainer().getBoundingClientRect(),o=document.querySelector(".lag").getBoundingClientRect().bottom,u=$("ark").getBoundingClientRect().top,y=(u-o>90?(o+u)/2-10:u-55)-k.top;
+  map.panTo(map.unproject(map.project([s.lat,s.lng]).add([0,map.getSize().y/2-y])),{animate:false})}
   $("navn").oninput=e=>{lagre(id,{navn:e.target.value},700);tegn()};$("navn").onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
   $("notat").oninput=e=>lagre(id,{notat:e.target.value},700);$("adk").oninput=e=>lagre(id,{adkomst:e.target.value},700);
   $("fil").onchange=$("kamera").onchange=e=>{const f=[...e.target.files];e.target.value="";lastOpp(id,f)};
@@ -1006,8 +1014,8 @@ $("ny").addEventListener("click",()=>{if(plassPaa()&&!vilHa)gpsPaa();visGps()});
 $("her").onclick=()=>{if(!pos)return;if(!map.options.maxBounds.contains(pos.ll)){gpsFeil("Du er utenfor kartet.");return}map.fire("click",{latlng:L.latLng(pos.ll)})};
 
 // Kart uten nett
-async function kartStatus(){const n=await F.kartAntall();$("kartM").textContent=n===null?"Kan ikke lagre kart i denne nettleseren.":n>=219?"Hele kartet ligger på telefonen.":`${n} av 219 kartbilder ligger på telefonen. Last ned resten mens du har nett.`;$("kartB").hidden=n===null||n>=219}
-$("kartB").onclick=async()=>{$("kartB").disabled=true;$("kartP").hidden=false;const feil=await F.lastKart(n=>{$("kartP").value=n;$("kartM").textContent=`Laster ned, ${n} av 219 …`});$("kartP").hidden=true;$("kartB").disabled=false;await kartStatus();if(feil)$("kartM").textContent+=` ${feil} gikk ikke. Sjekk nettet og prøv igjen.`};kartStatus();
+async function kartStatus(){const n=await F.kartAntall();$("kartM").textContent=n===null?"Kan ikke lagre kart i denne nettleseren.":n>=227?"Hele kartet ligger på telefonen.":`${n} av 227 kartbilder ligger på telefonen. Last ned resten mens du har nett.`;$("kartB").hidden=n===null||n>=227}
+$("kartB").onclick=async()=>{$("kartB").disabled=true;$("kartP").hidden=false;const feil=await F.lastKart(n=>{$("kartP").value=n;$("kartM").textContent=`Laster ned, ${n} av 227 …`});$("kartP").hidden=true;$("kartB").disabled=false;await kartStatus();if(feil)$("kartM").textContent+=` ${feil} gikk ikke. Sjekk nettet og prøv igjen.`};kartStatus();
 F.start($);
 
 skyVis();kartlag();map.fitBounds(L.latLngBounds(FUNN.filter(s=>s.sikker&&s.n<35).map(s=>[s.lat,s.lng])),{padding:[20,20]});tegn();
